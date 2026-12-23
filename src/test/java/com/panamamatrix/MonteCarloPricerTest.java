@@ -116,4 +116,70 @@ class MonteCarloPricerTest {
 
         assertEquals(result1, result2, 0.0000001);
     }
+
+    @Test
+    void shouldRejectZeroStrikePrice() {
+        MonteCarloPricer pricer = new MonteCarloPricer(12345);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                pricer.calculateCallPrice(
+                        100, 0, 1.0, 0.20, 0.05, 1000
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectNegativeTimeToExpiry() {
+        MonteCarloPricer pricer = new MonteCarloPricer(12345);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                pricer.calculatePutPrice(
+                        100, 100, -1.0, 0.20, 0.05, 1000
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectNaNStockPrice() {
+        MonteCarloPricer pricer = new MonteCarloPricer(12345);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                pricer.calculateCallPrice(
+                        Double.NaN, 100, 1.0, 0.20, 0.05, 1000
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectInfiniteVolatility() {
+        MonteCarloPricer pricer = new MonteCarloPricer(12345);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                pricer.calculatePutPrice(
+                        100, 100, 1.0, Double.POSITIVE_INFINITY, 0.05, 1000
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectNaNRiskFreeRate() {
+        MonteCarloPricer pricer = new MonteCarloPricer(12345);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                pricer.calculateCallPrice(
+                        100, 100, 1.0, 0.20, Double.NaN, 1000
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectZeroSimulationsForPut() {
+        MonteCarloPricer pricer = new MonteCarloPricer(12345);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                pricer.calculatePutPrice(
+                        100, 100, 1.0, 0.20, 0.05, 0
+                )
+        );
+    }
 }
