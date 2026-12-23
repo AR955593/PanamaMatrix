@@ -40,15 +40,27 @@ public class BlackScholesPricer {
             double volatility,
             double timeToExpiry) {
 
-        if (volatility <= 0 || timeToExpiry <= 0) {
+        if (!Double.isFinite(d1) ||
+                !Double.isFinite(volatility) ||
+                !Double.isFinite(timeToExpiry) ||
+                volatility <= 0 ||
+                timeToExpiry <= 0) {
+
             throw new IllegalArgumentException(
-                    "Volatility and time must be positive");
+                    "Inputs must be finite. Volatility and time must be positive."
+            );
         }
 
         return d1 - (volatility * Math.sqrt(timeToExpiry));
     }
 
     public static double normalCdf(double x) {
+
+        if (!Double.isFinite(x)) {
+            throw new IllegalArgumentException(
+                    "Input must be a finite number"
+            );
+        }
 
         double t = 1.0 / (1.0 + 0.2316419 * Math.abs(x));
 

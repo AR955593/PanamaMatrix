@@ -180,4 +180,29 @@ class BlackScholesPricerTest {
 
         assertEquals(result1, result2, 0.0000001);
     }
+
+    @Test
+    void shouldRejectNaND1() {
+        assertThrows(IllegalArgumentException.class, () ->
+                BlackScholesPricer.calculateD2(
+                        Double.NaN, 0.20, 1.0
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectInfiniteVolatilityInD2() {
+        assertThrows(IllegalArgumentException.class, () ->
+                BlackScholesPricer.calculateD2(
+                        0.5, Double.POSITIVE_INFINITY, 1.0
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectInfiniteInputInNormalCdf() {
+        assertThrows(IllegalArgumentException.class, () ->
+                BlackScholesPricer.normalCdf(Double.POSITIVE_INFINITY)
+        );
+    }
 }
