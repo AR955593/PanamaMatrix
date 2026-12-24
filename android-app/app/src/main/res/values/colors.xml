@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand & Accents -->
+    <color name="navy_deep">#0A1128</color>
+    <color name="navy_surface">#111C38</color>
+    <color name="navy_elevated">#19274C</color>
+    <color name="electric_blue">#2979FF</color>
+    <color name="electric_blue_dark">#1565C0</color>
+    <color name="emerald_green">#00E676</color>
+    <color name="emerald_dark">#00B248</color>
+    <color name="crimson_red">#FF5252</color>
+    <color name="amber_warn">#FFB300</color>
+
+    <!-- Light Palette -->
+    <color name="light_bg">#F4F6FA</color>
+    <color name="light_surface">#FFFFFF</color>
+    <color name="light_text_primary">#0A1128</color>
+    <color name="light_text_secondary">#546E7A</color>
+    <color name="light_divider">#DDE3EC</color>
+
+    <!-- Dark Palette -->
+    <color name="dark_text_primary">#F0F4FF</color>
+    <color name="dark_text_secondary">#94A3B8</color>
+    <color name="dark_divider">#24345A</color>
+
+    <!-- Semantic Theme Tokens (overridden in values-night) -->
+    <color name="pm_background">@color/light_bg</color>
+    <color name="pm_surface">@color/light_surface</color>
+    <color name="pm_surface_elevated">#EEF2F8</color>
+    <color name="pm_primary">@color/electric_blue_dark</color>
+    <color name="pm_secondary">@color/emerald_dark</color>
+    <color name="pm_text_primary">@color/light_text_primary</color>
+    <color name="pm_text_secondary">@color/light_text_secondary</color>
+    <color name="pm_divider">@color/light_divider</color>
+    <color name="pm_on_primary">#FFFFFF</color>
+</resources>

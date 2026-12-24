@@ -1,0 +1,56 @@
+name: PanamaMatrix CI & Android APK Build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  backend-and-core:
+    name: Build & Test Pricing Core + Spring Boot Backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run Pricing Core & Backend Tests
+        working-directory: backend
+        run: ./gradlew :pricing-core:test test --no-daemon
+
+  android-build:
+    name: Build & Test Android App (Debug APK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run Pricing Core Tests, Android Unit Tests, Lint & Assemble Debug APK
+        working-directory: android-app
+        run: |
+          chmod +x gradlew
+          ./gradlew :pricing-core:test testDebugUnitTest lintDebug assembleDebug --no-daemon
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: panamamatrix-debug-apk
+          path: android-app/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30

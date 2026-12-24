@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_dashboard"
+        android:icon="@drawable/ic_dashboard"
+        android:title="@string/nav_dashboard" />
+    <item
+        android:id="@+id/nav_black_scholes"
+        android:icon="@drawable/ic_calculate"
+        android:title="@string/nav_bs" />
+    <item
+        android:id="@+id/nav_greeks"
+        android:icon="@drawable/ic_greeks"
+        android:title="@string/nav_greeks" />
+    <item
+        android:id="@+id/nav_monte_carlo"
+        android:icon="@drawable/ic_montecarlo"
+        android:title="@string/nav_mc" />
+    <item
+        android:id="@+id/nav_history"
+        android:icon="@drawable/ic_history"
+        android:title="@string/nav_history" />
+</menu>

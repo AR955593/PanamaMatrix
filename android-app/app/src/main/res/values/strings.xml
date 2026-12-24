@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PanamaMatrix</string>
+    <string name="app_tagline">Off-Heap Quantitative Pricing Engine</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_bs">Pricing</string>
+    <string name="nav_greeks">Greeks</string>
+    <string name="nav_mc">Monte Carlo</string>
+    <string name="nav_history">History</string>
+
+    <!-- Common -->
+    <string name="btn_calculate">Calculate</string>
+    <string name="btn_reset">Reset</string>
+    <string name="btn_example">Load Example</string>
+    <string name="btn_save">Save Result</string>
+    <string name="btn_run_server">Run on Server</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="mode_local">LOCAL</string>
+    <string name="mode_server">SERVER</string>
+
+    <!-- Hints -->
+    <string name="hint_stock_price">Stock Price S ($)</string>
+    <string name="hint_strike_price">Strike Price K ($)</string>
+    <string name="hint_risk_free">Risk-Free Rate r (%)</string>
+    <string name="hint_volatility">Volatility \u03C3 (%)</string>
+    <string name="hint_time_exp">Time to Expiry T (Years)</string>
+    <string name="hint_dividend">Dividend Yield q (%)</string>
+    <string name="hint_mc_paths">Simulation Paths</string>
+    <string name="hint_mc_seed">Random Seed (optional)</string>
+
+    <!-- Disclaimer -->
+    <string name="about_disclaimer">Disclaimer: PanamaMatrix is designed strictly for quantitative finance analysis, benchmarking, and educational purposes. Calculations are theoretical model outputs and do not constitute financial advice or guaranteed market predictions.</string>
+</resources>

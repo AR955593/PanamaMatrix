@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Matrix grid frame -->
+    <path
+        android:strokeColor="#2979FF"
+        android:strokeWidth="3"
+        android:pathData="M30,28 L24,28 L24,80 L30,80 M78,28 L84,28 L84,80 L78,80" />
+    <!-- Quantitative payoff curve -->
+    <path
+        android:strokeColor="#00E676"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M32,68 L52,68 L76,36" />
+    <!-- Data nodes -->
+    <path
+        android:fillColor="#2979FF"
+        android:pathData="M52,68m-4.5,0a4.5,4.5 0,1 1,9 0a4.5,4.5 0,1 1,-9 0" />
+    <path
+        android:fillColor="#00E676"
+        android:pathData="M76,36m-4.5,0a4.5,4.5 0,1 1,9 0a4.5,4.5 0,1 1,-9 0" />
+</vector>

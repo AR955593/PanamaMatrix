@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pm_background">@color/navy_deep</color>
+    <color name="pm_surface">@color/navy_surface</color>
+    <color name="pm_surface_elevated">@color/navy_elevated</color>
+    <color name="pm_primary">@color/electric_blue</color>
+    <color name="pm_secondary">@color/emerald_green</color>
+    <color name="pm_text_primary">@color/dark_text_primary</color>
+    <color name="pm_text_secondary">@color/dark_text_secondary</color>
+    <color name="pm_divider">@color/dark_divider</color>
+    <color name="pm_on_primary">#FFFFFF</color>
+</resources>

@@ -1,0 +1,29 @@
+# Gradle
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+local.properties
+captures/
+.cxx/
+*.apk
+*.ap_
+*.aab
+
+# Keystores & secrets (NEVER commit)
+*.jks
+*.keystore
+keystore.properties
+*.p12
+*.pem
+.env
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+hs_err_pid*

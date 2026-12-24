@@ -1,0 +1,3 @@
+-keep class com.panamamatrix.pricing.** { *; }
+-keep class com.panamamatrix.app.network.** { *; }
+-keep class com.panamamatrix.app.database.** { *; }

@@ -1,0 +1,55 @@
+package com.panamamatrix.app.util;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+public final class SettingsManager {
+    private static final String PREFS_NAME = "panamamatrix_prefs";
+    private static final String KEY_THEME = "theme_mode"; // 0=system, 1=light, 2=dark
+    private static final String KEY_BACKEND_URL = "backend_url";
+    private static final String KEY_MC_PATHS = "default_mc_paths";
+    private static final String KEY_PRECISION = "precision_decimals";
+
+    public static final int THEME_SYSTEM = 0;
+    public static final int THEME_LIGHT = 1;
+    public static final int THEME_DARK = 2;
+
+    private final SharedPreferences prefs;
+
+    public SettingsManager(Context context) {
+        this.prefs = context.getApplicationContext()
+                .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    public int getThemeMode() {
+        return prefs.getInt(KEY_THEME, THEME_DARK);
+    }
+
+    public void setThemeMode(int mode) {
+        prefs.edit().putInt(KEY_THEME, mode).apply();
+    }
+
+    public String getBackendUrl() {
+        return prefs.getString(KEY_BACKEND_URL, "http://10.0.2.2:8080/");
+    }
+
+    public void setBackendUrl(String url) {
+        prefs.edit().putString(KEY_BACKEND_URL, url).apply();
+    }
+
+    public int getDefaultMcPaths() {
+        return prefs.getInt(KEY_MC_PATHS, 25000);
+    }
+
+    public void setDefaultMcPaths(int paths) {
+        prefs.edit().putInt(KEY_MC_PATHS, paths).apply();
+    }
+
+    public int getPrecisionDecimals() {
+        return prefs.getInt(KEY_PRECISION, 4);
+    }
+
+    public void setPrecisionDecimals(int decimals) {
+        prefs.edit().putInt(KEY_PRECISION, Math.max(2, Math.min(8, decimals))).apply();
+    }
+}

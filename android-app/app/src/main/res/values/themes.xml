@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.PanamaMatrix" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/pm_primary</item>
+        <item name="colorOnPrimary">@color/pm_on_primary</item>
+        <item name="colorSecondary">@color/pm_secondary</item>
+        <item name="android:colorBackground">@color/pm_background</item>
+        <item name="colorSurface">@color/pm_surface</item>
+        <item name="colorOnSurface">@color/pm_text_primary</item>
+        <item name="android:statusBarColor">@color/navy_deep</item>
+        <item name="android:navigationBarColor">@color/pm_surface</item>
+    </style>
+
+    <style name="Theme.PanamaMatrix.Splash" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/navy_deep</item>
+        <item name="android:statusBarColor">@color/navy_deep</item>
+        <item name="android:navigationBarColor">@color/navy_deep</item>
+    </style>
+</resources>
