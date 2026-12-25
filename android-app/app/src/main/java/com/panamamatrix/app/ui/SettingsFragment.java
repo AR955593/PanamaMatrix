@@ -1,5 +1,6 @@
 package com.panamamatrix.app.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -54,9 +55,9 @@ public class SettingsFragment extends Fragment {
         });
 
         binding.btnSaveSettings.setOnClickListener(v -> {
-            int newTheme = SettingsManager.THEME_SYSTEM;
+            int newTheme = SettingsManager.THEME_DARK;
             if (binding.rbThemeLight.isChecked()) newTheme = SettingsManager.THEME_LIGHT;
-            else if (binding.rbThemeDark.isChecked()) newTheme = SettingsManager.THEME_DARK;
+            else if (binding.rbThemeSystem.isChecked()) newTheme = SettingsManager.THEME_SYSTEM;
             sm.setThemeMode(newTheme);
             ThemeManager.applyTheme(newTheme);
 
@@ -74,9 +75,17 @@ public class SettingsFragment extends Fragment {
             }
         });
 
+        binding.btnReplayOnboarding.setOnClickListener(v -> {
+            sm.setOnboardingCompleted(false);
+            startActivity(new Intent(requireContext(), OnboardingActivity.class));
+        });
+
+        binding.btnOpenAbout.setOnClickListener(v ->
+                ((MainActivity) requireActivity()).openSecondaryFragment(new AboutFragment()));
+
         binding.btnSettingsClearHistory.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
                 .setTitle("Clear History")
-                .setMessage("Delete all saved calculations?")
+                .setMessage("Delete all saved calculations for the current account?")
                 .setPositiveButton("Clear", (d, w) -> {
                     viewModel.clearHistory();
                     Toast.makeText(requireContext(), "History cleared", Toast.LENGTH_SHORT).show();

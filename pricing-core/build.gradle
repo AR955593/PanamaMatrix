@@ -2,6 +2,10 @@ plugins {
     id 'java-library'
 }
 
+if (System.getenv("CI") == null) {
+    layout.buildDirectory.set(file("${System.getProperty('java.io.tmpdir')}/panamamatrix-pricing-core-build"))
+}
+
 group = 'com.panamamatrix'
 version = '1.0.0'
 

@@ -9,6 +9,7 @@ public final class SettingsManager {
     private static final String KEY_BACKEND_URL = "backend_url";
     private static final String KEY_MC_PATHS = "default_mc_paths";
     private static final String KEY_PRECISION = "precision_decimals";
+    private static final String KEY_ONBOARDING_DONE = "onboarding_done";
 
     public static final int THEME_SYSTEM = 0;
     public static final int THEME_LIGHT = 1;
@@ -51,5 +52,13 @@ public final class SettingsManager {
 
     public void setPrecisionDecimals(int decimals) {
         prefs.edit().putInt(KEY_PRECISION, Math.max(2, Math.min(8, decimals))).apply();
+    }
+
+    public boolean isOnboardingCompleted() {
+        return prefs.getBoolean(KEY_ONBOARDING_DONE, false);
+    }
+
+    public void setOnboardingCompleted(boolean completed) {
+        prefs.edit().putBoolean(KEY_ONBOARDING_DONE, completed).apply();
     }
 }

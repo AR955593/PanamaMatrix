@@ -20,6 +20,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.Holder> 
     public interface Listener {
         void onReuse(CalculationEntity entity);
         void onDelete(CalculationEntity entity);
+        void onViewDetails(CalculationEntity entity);
     }
 
     private final List<CalculationEntity> items = new ArrayList<>();
@@ -53,6 +54,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.Holder> 
         holder.binding.tvItemMeta.setText(String.format(Locale.US, "%s  |  %.2f ms",
                 sdf.format(new Date(e.timestampEpochMs)),
                 e.executionTimeNanos / 1_000_000.0));
+        holder.itemView.setOnClickListener(v -> listener.onViewDetails(e));
         holder.binding.btnReuseItem.setOnClickListener(v -> listener.onReuse(e));
         holder.binding.btnDeleteItem.setOnClickListener(v -> listener.onDelete(e));
     }

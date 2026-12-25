@@ -26,7 +26,7 @@ public class AndroidAppUnitTest {
     public void csvExporterFormatsCalculationRow() {
         CalculationEntity entity = new CalculationEntity(
                 "BLACK_SCHOLES", "{\"stockPrice\":100}", "{\"callPrice\":10.45}",
-                "Call=$10.4506", 12000L, 1700000000000L, "LOCAL");
+                "Call=$10.4506", 12000L, 1700000000000L, "LOCAL", "GUEST");
         String csv = CsvExporter.toCsv(Collections.singletonList(entity));
         assertTrue(csv.contains("BLACK_SCHOLES"));
         assertTrue(csv.contains("LOCAL"));

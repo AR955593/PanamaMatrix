@@ -7,6 +7,7 @@
     <color name="pm_secondary">@color/emerald_green</color>
     <color name="pm_text_primary">@color/dark_text_primary</color>
     <color name="pm_text_secondary">@color/dark_text_secondary</color>
-    <color name="pm_divider">@color/dark_divider</color>
+    <color name="pm_divider">@color/dark_border</color>
     <color name="pm_on_primary">#FFFFFF</color>
+    <color name="pm_error">@color/crimson_red</color>
 </resources>

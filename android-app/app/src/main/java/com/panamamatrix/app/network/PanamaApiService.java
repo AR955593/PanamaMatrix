@@ -4,10 +4,13 @@ import com.panamamatrix.pricing.model.BlackScholesResult;
 import com.panamamatrix.pricing.model.GreeksResult;
 import com.panamamatrix.pricing.model.OptionType;
 
+import java.util.Map;
+
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 
 public interface PanamaApiService {
 
@@ -61,6 +64,60 @@ public interface PanamaApiService {
         public long offHeapBytesAllocated;
     }
 
+    // --- Auth DTOs ---
+    class RegisterBody {
+        public String fullName;
+        public String email;
+        public String password;
+    }
+
+    class LoginBody {
+        public String email;
+        public String password;
+    }
+
+    class RefreshBody {
+        public String refreshToken;
+    }
+
+    class UpdateProfileBody {
+        public String fullName;
+    }
+
+    class ChangePasswordBody {
+        public String currentPassword;
+        public String newPassword;
+    }
+
+    class PasswordResetRequestBody {
+        public String email;
+    }
+
+    class PasswordResetConfirmBody {
+        public String resetToken;
+        public String newPassword;
+    }
+
+    class UserProfile {
+        public Long id;
+        public String fullName;
+        public String email;
+        public String role;
+    }
+
+    class AuthResponse {
+        public String accessToken;
+        public String refreshToken;
+        public long expiresInMs;
+        public UserProfile user;
+    }
+
+    class PasswordResetRequestResponse {
+        public String message;
+        public boolean emailDeliveryConfigured;
+        public String devResetToken;
+    }
+
     @GET("api/v1/system/health")
     Call<HealthResponse> getHealth();
 
@@ -75,4 +132,31 @@ public interface PanamaApiService {
 
     @POST("api/v1/pricing/monte-carlo")
     Call<ServerMonteCarloResponse> calculateMonteCarlo(@Body MonteCarloRequestBody body);
+
+    @POST("api/v1/auth/register")
+    Call<AuthResponse> register(@Body RegisterBody body);
+
+    @POST("api/v1/auth/login")
+    Call<AuthResponse> login(@Body LoginBody body);
+
+    @POST("api/v1/auth/refresh")
+    Call<AuthResponse> refresh(@Body RefreshBody body);
+
+    @POST("api/v1/auth/logout")
+    Call<Map<String, String>> logout(@Body RefreshBody body);
+
+    @GET("api/v1/auth/me")
+    Call<UserProfile> getProfile();
+
+    @PUT("api/v1/auth/me")
+    Call<UserProfile> updateProfile(@Body UpdateProfileBody body);
+
+    @POST("api/v1/auth/change-password")
+    Call<Map<String, String>> changePassword(@Body ChangePasswordBody body);
+
+    @POST("api/v1/auth/password-reset/request")
+    Call<PasswordResetRequestResponse> requestPasswordReset(@Body PasswordResetRequestBody body);
+
+    @POST("api/v1/auth/password-reset/confirm")
+    Call<Map<String, String>> confirmPasswordReset(@Body PasswordResetConfirmBody body);
 }

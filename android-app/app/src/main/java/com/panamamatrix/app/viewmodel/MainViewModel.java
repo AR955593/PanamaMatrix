@@ -11,6 +11,7 @@ import com.panamamatrix.app.database.CalculationEntity;
 import com.panamamatrix.app.network.PanamaApiService;
 import com.panamamatrix.app.repository.PricingRepository;
 import com.panamamatrix.app.util.SettingsManager;
+import com.panamamatrix.app.util.TokenStorage;
 import com.panamamatrix.pricing.model.BlackScholesResult;
 import com.panamamatrix.pricing.model.GreeksResult;
 import com.panamamatrix.pricing.model.MonteCarloResult;
@@ -34,6 +35,7 @@ public class MainViewModel extends AndroidViewModel {
 
     private final PricingRepository repository;
     private final SettingsManager settingsManager;
+    private final TokenStorage tokenStorage;
 
     private final MutableLiveData<BlackScholesResult> bsResult = new MutableLiveData<>();
     private final MutableLiveData<String> bsError = new MutableLiveData<>();
@@ -48,7 +50,7 @@ public class MainViewModel extends AndroidViewModel {
     private final MutableLiveData<PricingRepository.ServerMonteCarloOutcome> serverMcResult = new MutableLiveData<>();
 
     private final MutableLiveData<Boolean> backendConnected = new MutableLiveData<>(false);
-    private final MutableLiveData<String> backendStatusText = new MutableLiveData<>("Offline / Not checked");
+    private final MutableLiveData<String> backendStatusText = new MutableLiveData<>("Offline / Local Mode");
     private final MutableLiveData<PanamaApiService.CapabilitiesResponse> backendCapabilities = new MutableLiveData<>();
 
     private final MutableLiveData<CalculationEntity> reuseCalculation = new MutableLiveData<>();
@@ -59,9 +61,12 @@ public class MainViewModel extends AndroidViewModel {
         super(application);
         this.repository = new PricingRepository(application);
         this.settingsManager = new SettingsManager(application);
+        this.tokenStorage = new TokenStorage(application);
     }
 
     public SettingsManager getSettingsManager() { return settingsManager; }
+    public TokenStorage getTokenStorage() { return tokenStorage; }
+    public PricingRepository getRepository() { return repository; }
     public PerformanceMetrics getPerfMetrics() { return perfMetrics; }
 
     public LiveData<List<CalculationEntity>> getAllHistory() { return repository.getAllHistory(); }
@@ -84,14 +89,11 @@ public class MainViewModel extends AndroidViewModel {
     public void calculateBlackScholes(OptionInput input) {
         bsError.postValue(null);
         repository.calculateBlackScholesLocal(input, new PricingRepository.Callback<>() {
-            @Override
-            public void onSuccess(BlackScholesResult result) {
+            @Override public void onSuccess(BlackScholesResult result) {
                 perfMetrics.lastLocalBsNanos = result.getExecutionTimeNanos();
                 bsResult.postValue(result);
             }
-
-            @Override
-            public void onError(String message) {
+            @Override public void onError(String message) {
                 bsError.postValue(message);
             }
         });
@@ -100,14 +102,11 @@ public class MainViewModel extends AndroidViewModel {
     public void calculateGreeks(OptionInput input, OptionType type) {
         greeksError.postValue(null);
         repository.calculateGreeksLocal(input, type, new PricingRepository.Callback<>() {
-            @Override
-            public void onSuccess(GreeksResult result) {
+            @Override public void onSuccess(GreeksResult result) {
                 perfMetrics.lastLocalGreeksNanos = result.getExecutionTimeNanos();
                 greeksResult.postValue(result);
             }
-
-            @Override
-            public void onError(String message) {
+            @Override public void onError(String message) {
                 greeksError.postValue(message);
             }
         });
@@ -120,26 +119,16 @@ public class MainViewModel extends AndroidViewModel {
         mcCancelFlag = new AtomicBoolean(false);
 
         repository.runMonteCarloLocal(
-                input,
-                type,
-                paths,
-                seed,
-                mcCancelFlag,
-                (completed, total, estimate) -> {
-                    int pct = (int) ((completed * 100L) / Math.max(1, total));
-                    mcProgress.postValue(pct);
-                },
+                input, type, paths, seed, mcCancelFlag,
+                (completed, total, estimate) -> mcProgress.postValue((int) ((completed * 100L) / Math.max(1, total))),
                 new PricingRepository.Callback<>() {
-                    @Override
-                    public void onSuccess(MonteCarloResult result) {
+                    @Override public void onSuccess(MonteCarloResult result) {
                         perfMetrics.lastLocalMcNanos = result.getExecutionTimeNanos();
                         mcRunning.postValue(false);
                         mcProgress.postValue(100);
                         mcResult.postValue(result);
                     }
-
-                    @Override
-                    public void onError(String message) {
+                    @Override public void onError(String message) {
                         mcRunning.postValue(false);
                         mcError.postValue(message);
                     }
@@ -151,8 +140,7 @@ public class MainViewModel extends AndroidViewModel {
         mcError.postValue(null);
         mcRunning.postValue(true);
         repository.runMonteCarloServer(input, type, paths, seed, new PricingRepository.Callback<>() {
-            @Override
-            public void onSuccess(PricingRepository.ServerMonteCarloOutcome outcome) {
+            @Override public void onSuccess(PricingRepository.ServerMonteCarloOutcome outcome) {
                 perfMetrics.lastServerMcNanos = outcome.response.executionTimeNanos;
                 perfMetrics.lastServerRoundTripNanos = outcome.totalRoundTripNanos;
                 perfMetrics.lastServerOffHeapBytes = outcome.response.offHeapBytesAllocated;
@@ -160,9 +148,7 @@ public class MainViewModel extends AndroidViewModel {
                 mcRunning.postValue(false);
                 serverMcResult.postValue(outcome);
             }
-
-            @Override
-            public void onError(String message) {
+            @Override public void onError(String message) {
                 mcRunning.postValue(false);
                 mcError.postValue("Server error: " + message);
             }
@@ -174,34 +160,26 @@ public class MainViewModel extends AndroidViewModel {
     }
 
     public void checkBackendStatus() {
-        backendStatusText.postValue("Checking connection...");
+        backendStatusText.postValue("Checking backend...");
         repository.checkBackendHealth(new PricingRepository.Callback<>() {
-            @Override
-            public void onSuccess(PanamaApiService.HealthResponse result) {
+            @Override public void onSuccess(PanamaApiService.HealthResponse result) {
                 backendConnected.postValue(true);
-                backendStatusText.postValue("Connected (" + result.status + ")");
+                backendStatusText.postValue("Server Connected (" + result.status + ")");
                 fetchBackendCapabilities();
             }
-
-            @Override
-            public void onError(String message) {
+            @Override public void onError(String message) {
                 backendConnected.postValue(false);
-                backendStatusText.postValue("Offline (" + message + ")");
+                backendStatusText.postValue("Offline (Local Engine Active)");
             }
         });
     }
 
     public void fetchBackendCapabilities() {
         repository.fetchBackendCapabilities(new PricingRepository.Callback<>() {
-            @Override
-            public void onSuccess(PanamaApiService.CapabilitiesResponse result) {
+            @Override public void onSuccess(PanamaApiService.CapabilitiesResponse result) {
                 backendCapabilities.postValue(result);
             }
-
-            @Override
-            public void onError(String message) {
-                // Ignore if offline
-            }
+            @Override public void onError(String message) {}
         });
     }
 
@@ -219,7 +197,8 @@ public class MainViewModel extends AndroidViewModel {
                 summary,
                 execNanos,
                 System.currentTimeMillis(),
-                mode
+                mode,
+                tokenStorage.getHistoryOwnerId()
         );
         repository.saveCalculation(entity);
     }

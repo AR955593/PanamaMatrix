@@ -4,16 +4,17 @@
         <item name="colorPrimary">@color/pm_primary</item>
         <item name="colorOnPrimary">@color/pm_on_primary</item>
         <item name="colorSecondary">@color/pm_secondary</item>
+        <item name="colorError">@color/pm_error</item>
         <item name="android:colorBackground">@color/pm_background</item>
         <item name="colorSurface">@color/pm_surface</item>
         <item name="colorOnSurface">@color/pm_text_primary</item>
-        <item name="android:statusBarColor">@color/navy_deep</item>
-        <item name="android:navigationBarColor">@color/pm_surface</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
-    <style name="Theme.PanamaMatrix.Splash" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="android:windowBackground">@color/navy_deep</item>
-        <item name="android:statusBarColor">@color/navy_deep</item>
-        <item name="android:navigationBarColor">@color/navy_deep</item>
+    <style name="Theme.PanamaMatrix.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/navy_deep</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.PanamaMatrix</item>
     </style>
 </resources>

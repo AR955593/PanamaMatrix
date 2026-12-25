@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.panamamatrix.app.R;
 import com.panamamatrix.app.databinding.ActivityMainBinding;
+import com.panamamatrix.app.util.InsetsHelper;
 import com.panamamatrix.app.viewmodel.MainViewModel;
 
 public class MainActivity extends AppCompatActivity {
@@ -17,9 +18,13 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        InsetsHelper.enableEdgeToEdge(this);
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        // Fix status bar, display cutout, and navigation bar overlap cleanly
+        InsetsHelper.applyTopAndBottomInsets(binding.appBarContainer, binding.bottomNav);
 
         viewModel = new ViewModelProvider(this).get(MainViewModel.class);
 
@@ -53,6 +58,9 @@ public class MainActivity extends AppCompatActivity {
             int id = item.getItemId();
             if (id == R.id.action_performance) {
                 openSecondaryFragment(new PerformanceFragment());
+                return true;
+            } else if (id == R.id.action_profile) {
+                openSecondaryFragment(new ProfileFragment());
                 return true;
             } else if (id == R.id.action_settings) {
                 openSecondaryFragment(new SettingsFragment());
@@ -93,6 +101,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadFragment(Fragment fragment) {
+        getSupportFragmentManager().popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
         getSupportFragmentManager()
                 .beginTransaction()
                 .replace(R.id.fragmentContainer, fragment)
