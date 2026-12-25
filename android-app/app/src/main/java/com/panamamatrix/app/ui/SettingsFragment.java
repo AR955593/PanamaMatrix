@@ -44,6 +44,19 @@ public class SettingsFragment extends Fragment {
         binding.etBackendUrl.setText(sm.getBackendUrl());
         binding.etDefaultPaths.setText(String.valueOf(sm.getDefaultMcPaths()));
         binding.etPrecision.setText(String.valueOf(sm.getPrecisionDecimals()));
+        binding.switchIndianGrouping.setChecked(sm.isIndianGrouping());
+
+        viewModel.getPreferredCurrency().observe(getViewLifecycleOwner(), code -> {
+            var item = com.panamamatrix.app.util.CurrencyManager.getItem(code);
+            binding.btnSettingsCurrency.setText("Preferred Currency: " + item.code + " (" + item.symbol + ")");
+        });
+
+        binding.btnSettingsCurrency.setOnClickListener(v ->
+                CurrencyPickerDialog.show(requireContext(), sm.getPreferredCurrency(),
+                        item -> viewModel.setPreferredCurrency(item.code)));
+
+        binding.switchIndianGrouping.setOnCheckedChangeListener((btn, checked) ->
+                sm.setIndianGrouping(checked));
 
         viewModel.getBackendStatusText().observe(getViewLifecycleOwner(), s ->
                 binding.tvConnectionResult.setText("Status: " + s));

@@ -63,16 +63,19 @@ public class GreeksFragment extends Fragment {
             lastResult = res;
             binding.cardGreeksResult.setVisibility(View.VISIBLE);
             int p = viewModel.getSettingsManager().getPrecisionDecimals();
+            String code = viewModel.getSettingsManager().getPreferredCurrency();
+            boolean indian = viewModel.getSettingsManager().isIndianGrouping();
             String f = "%." + p + "f";
+            String fairVal = com.panamamatrix.app.util.CurrencyManager.formatAnalytical(res.getOptionPrice(), code, p, indian);
             String text = String.format(Locale.US,
-                    "%s Option Fair Value: $" + f + "\n\n" +
-                    "Delta (\u0394): " + f + "  (price change per $1 underlying move)\n" +
-                    "Gamma (\u0393): " + f + "  (Delta change per $1 underlying move)\n" +
+                    "%s Option Fair Value (%s): %s\n\n" +
+                    "Delta (\u0394): " + f + "  (dimensionless, price change per 1 unit underlying)\n" +
+                    "Gamma (\u0393): " + f + "  (Delta change per 1 unit underlying)\n" +
                     "Theta (\u0398): " + f + "/yr  |  " + f + "/day (time decay)\n" +
                     "Vega (\u03BD): " + f + " per 1%% vol  |  " + f + " per unit\n" +
                     "Rho (\u03C1): " + f + " per 1%% rate  |  " + f + " per unit\n\n" +
                     "Execution: %.3f ms (Local pricing-core)",
-                    res.getOptionType().name(), res.getOptionPrice(),
+                    res.getOptionType().name(), code, fairVal,
                     res.getDelta(), res.getGamma(),
                     res.getThetaAnnual(), res.getThetaDaily(),
                     res.getVegaPerPercent(), res.getVegaPerUnit(),

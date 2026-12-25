@@ -54,6 +54,7 @@ public class MainViewModel extends AndroidViewModel {
     private final MutableLiveData<PanamaApiService.CapabilitiesResponse> backendCapabilities = new MutableLiveData<>();
 
     private final MutableLiveData<CalculationEntity> reuseCalculation = new MutableLiveData<>();
+    private final MutableLiveData<String> preferredCurrency = new MutableLiveData<>();
     private final PerformanceMetrics perfMetrics = new PerformanceMetrics();
     private AtomicBoolean mcCancelFlag = new AtomicBoolean(false);
 
@@ -62,6 +63,14 @@ public class MainViewModel extends AndroidViewModel {
         this.repository = new PricingRepository(application);
         this.settingsManager = new SettingsManager(application);
         this.tokenStorage = new TokenStorage(application);
+        this.preferredCurrency.setValue(this.settingsManager.getPreferredCurrency());
+    }
+
+    public LiveData<String> getPreferredCurrency() { return preferredCurrency; }
+
+    public void setPreferredCurrency(String code) {
+        settingsManager.setPreferredCurrency(code);
+        preferredCurrency.setValue(settingsManager.getPreferredCurrency());
     }
 
     public SettingsManager getSettingsManager() { return settingsManager; }
@@ -190,6 +199,8 @@ public class MainViewModel extends AndroidViewModel {
             String summary,
             long execNanos,
             String mode) {
+        String curr = settingsManager.getPreferredCurrency();
+        int prec = settingsManager.getPrecisionDecimals();
         CalculationEntity entity = new CalculationEntity(
                 type,
                 repository.toJson(inputs),
@@ -198,7 +209,9 @@ public class MainViewModel extends AndroidViewModel {
                 execNanos,
                 System.currentTimeMillis(),
                 mode,
-                tokenStorage.getHistoryOwnerId()
+                tokenStorage.getHistoryOwnerId(),
+                curr,
+                prec
         );
         repository.saveCalculation(entity);
     }

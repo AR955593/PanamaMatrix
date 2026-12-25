@@ -63,6 +63,9 @@ public class AuthService {
         user.setEmail(email);
         user.setPasswordHash(passwordEncoder.encode(req.password));
         user.setRole("USER");
+        if (req.preferredCurrency != null && !req.preferredCurrency.isBlank()) {
+            user.setPreferredCurrency(req.preferredCurrency.trim().toUpperCase());
+        }
         user = userRepository.save(user);
 
         return issueTokens(user);
@@ -115,6 +118,12 @@ public class AuthService {
     public UserProfileResponse updateProfile(String email, UpdateProfileRequest req) {
         UserEntity user = findByEmailOrThrow(email);
         user.setFullName(req.fullName.trim());
+        if (req.preferredCurrency != null && !req.preferredCurrency.isBlank()) {
+            user.setPreferredCurrency(req.preferredCurrency.trim().toUpperCase());
+        }
+        if (req.indianGrouping != null) {
+            user.setIndianGrouping(req.indianGrouping);
+        }
         user = userRepository.save(user);
         return toProfile(user);
     }
@@ -197,6 +206,12 @@ public class AuthService {
     }
 
     private static UserProfileResponse toProfile(UserEntity user) {
-        return new UserProfileResponse(user.getId(), user.getFullName(), user.getEmail(), user.getRole());
+        return new UserProfileResponse(
+                user.getId(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getRole(),
+                user.getPreferredCurrency(),
+                user.isIndianGrouping());
     }
 }

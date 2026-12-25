@@ -27,4 +27,5 @@ tasks.withType(JavaCompile).configureEach {
 tasks.withType(Test).configureEach {
     useJUnitPlatform()
     jvmArgs '--add-modules', 'jdk.incubator.vector', '--enable-native-access=ALL-UNNAMED'
+    systemProperty 'panama.run2gTest', System.getProperty('panama.run2gTest', 'false')
 }

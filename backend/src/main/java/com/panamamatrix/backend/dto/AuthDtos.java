@@ -18,6 +18,9 @@ public final class AuthDtos {
         @NotBlank(message = "Password is required")
         @Size(min = 8, max = 100, message = "Password must be at least 8 characters")
         public String password;
+
+        @Size(min = 3, max = 3, message = "Currency code must be 3-letter ISO 4217")
+        public String preferredCurrency = "USD";
     }
 
     public static class LoginRequest {
@@ -38,6 +41,11 @@ public final class AuthDtos {
         @NotBlank(message = "Full name is required")
         @Size(min = 2, max = 120, message = "Full name must be 2 to 120 characters")
         public String fullName;
+
+        @Size(min = 3, max = 3, message = "Currency code must be 3-letter ISO 4217")
+        public String preferredCurrency;
+
+        public Boolean indianGrouping;
     }
 
     public static class ChangePasswordRequest {
@@ -69,12 +77,18 @@ public final class AuthDtos {
         public String fullName;
         public String email;
         public String role;
+        public String preferredCurrency;
+        public boolean indianGrouping;
 
-        public UserProfileResponse(Long id, String fullName, String email, String role) {
+        public UserProfileResponse(
+                Long id, String fullName, String email, String role,
+                String preferredCurrency, boolean indianGrouping) {
             this.id = id;
             this.fullName = fullName;
             this.email = email;
             this.role = role;
+            this.preferredCurrency = preferredCurrency;
+            this.indianGrouping = indianGrouping;
         }
     }
 

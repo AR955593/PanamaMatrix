@@ -82,19 +82,23 @@ public class MonteCarloFragment extends Fragment {
             lastMode = "LOCAL";
             binding.cardMcResult.setVisibility(View.VISIBLE);
             int p = viewModel.getSettingsManager().getPrecisionDecimals();
+            String code = viewModel.getSettingsManager().getPreferredCurrency();
+            boolean indian = viewModel.getSettingsManager().isIndianGrouping();
             String f = "%." + p + "f";
             String status = res.isCancelled() ? "CANCELLED EARLY" : "COMPLETED";
             binding.tvMcResult.setText(String.format(Locale.US,
-                    "Status: %s (Local Android ART)\n" +
+                    "Status: %s (Local Android ART • %s)\n" +
                     "Option Type: %s\n" +
-                    "Estimated Price: $" + f + "\n" +
+                    "Estimated Price: %s\n" +
                     "Standard Error: \u00B1" + f + "\n" +
-                    "95%% Confidence Interval: [$" + f + ", $" + f + "]\n" +
+                    "95%% Confidence Interval: [%s, %s]\n" +
                     "Paths Completed: %,d  |  Seed: %d\n" +
                     "Execution Time: %.2f ms",
-                    status, res.getOptionType().name(),
-                    res.getEstimatedPrice(), res.getStandardError(),
-                    res.getConfidenceIntervalLow(), res.getConfidenceIntervalHigh(),
+                    status, code, res.getOptionType().name(),
+                    com.panamamatrix.app.util.CurrencyManager.formatAnalytical(res.getEstimatedPrice(), code, p, indian),
+                    res.getStandardError(),
+                    com.panamamatrix.app.util.CurrencyManager.formatAnalytical(res.getConfidenceIntervalLow(), code, p, indian),
+                    com.panamamatrix.app.util.CurrencyManager.formatAnalytical(res.getConfidenceIntervalHigh(), code, p, indian),
                     res.getCompletedPaths(), res.getSeed(),
                     res.getExecutionTimeNanos() / 1_000_000.0));
 

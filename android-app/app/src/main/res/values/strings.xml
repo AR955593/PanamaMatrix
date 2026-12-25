@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PanamaMatrix</string>
-    <string name="app_tagline">Off-Heap Quantitative Pricing Engine</string>
+    <string name="app_tagline">Quantitative Intelligence</string>
 
     <!-- Navigation -->
-    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_dashboard">Home</string>
     <string name="nav_bs">Pricing</string>
     <string name="nav_greeks">Greeks</string>
-    <string name="nav_mc">Monte Carlo</string>
+    <string name="nav_mc">Simulation</string>
     <string name="nav_history">History</string>
 
     <!-- Common -->
@@ -21,8 +21,8 @@
     <string name="mode_server">SERVER</string>
 
     <!-- Hints -->
-    <string name="hint_stock_price">Stock Price S ($)</string>
-    <string name="hint_strike_price">Strike Price K ($)</string>
+    <string name="hint_stock_price">Stock Price S</string>
+    <string name="hint_strike_price">Strike Price K</string>
     <string name="hint_risk_free">Risk-Free Rate r (%)</string>
     <string name="hint_volatility">Volatility \u03C3 (%)</string>
     <string name="hint_time_exp">Time to Expiry T (Years)</string>

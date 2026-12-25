@@ -196,6 +196,10 @@ public class PricingRepository {
                     tokenStorage.saveAuthenticatedSession(
                             auth.accessToken, auth.refreshToken,
                             auth.user.fullName, auth.user.email, remember);
+                    if (auth.user.preferredCurrency != null) {
+                        settingsManager.setPreferredCurrency(auth.user.preferredCurrency);
+                        settingsManager.setIndianGrouping(auth.user.indianGrouping);
+                    }
                     cb.onSuccess(auth);
                 } else {
                     cb.onError(extractError(res, "Invalid email or password"));
@@ -206,7 +210,7 @@ public class PricingRepository {
         });
     }
 
-    public void register(String fullName, String email, String password, Callback<PanamaApiService.AuthResponse> cb) {
+    public void register(String fullName, String email, String password, String preferredCurrency, Callback<PanamaApiService.AuthResponse> cb) {
         executor.execute(() -> {
             try {
                 PanamaApiService api = ApiClient.getService(settingsManager.getBackendUrl(), appContext);
@@ -214,6 +218,7 @@ public class PricingRepository {
                 body.fullName = fullName;
                 body.email = email;
                 body.password = password;
+                body.preferredCurrency = preferredCurrency;
                 Response<PanamaApiService.AuthResponse> res = api.register(body).execute();
                 if (res.isSuccessful() && res.body() != null) {
                     PanamaApiService.AuthResponse auth = res.body();

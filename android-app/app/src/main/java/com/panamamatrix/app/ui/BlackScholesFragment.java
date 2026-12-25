@@ -14,6 +14,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.gson.Gson;
 import com.panamamatrix.app.databinding.FragmentBlackScholesBinding;
+import com.panamamatrix.app.util.CurrencyManager;
 import com.panamamatrix.app.viewmodel.MainViewModel;
 import com.panamamatrix.pricing.engine.BlackScholesEngine;
 import com.panamamatrix.pricing.model.BlackScholesResult;
@@ -49,26 +50,22 @@ public class BlackScholesFragment extends Fragment {
         binding.btnCalculateBs.setOnClickListener(v -> submitCalculation());
         binding.btnSaveBs.setOnClickListener(v -> saveLastResult());
         binding.btnShareBs.setOnClickListener(v -> shareLastResult());
+        binding.btnBsCurrency.setOnClickListener(v ->
+                CurrencyPickerDialog.show(requireContext(), viewModel.getSettingsManager().getPreferredCurrency(),
+                        item -> viewModel.setPreferredCurrency(item.code)));
+
+        viewModel.getPreferredCurrency().observe(getViewLifecycleOwner(), code -> {
+            CurrencyManager.CurrencyItem item = CurrencyManager.getItem(code);
+            binding.btnBsCurrency.setText(item.code + " (" + item.symbol + ")");
+            if (lastResult != null) {
+                renderResult(lastResult);
+            }
+        });
 
         viewModel.getBsResult().observe(getViewLifecycleOwner(), result -> {
             if (result == null) return;
             lastResult = result;
-            int prec = viewModel.getSettingsManager().getPrecisionDecimals();
-            String fmt = "%." + prec + "f";
-            binding.cardBsGuide.setVisibility(View.GONE);
-            binding.cardBsResult.setVisibility(View.VISIBLE);
-            binding.tvCallPrice.setText("$" + String.format(Locale.US, fmt, result.getCallPrice()));
-            binding.tvPutPrice.setText("$" + String.format(Locale.US, fmt, result.getPutPrice()));
-
-            String ts = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date());
-            double execMs = result.getExecutionTimeNanos() / 1_000_000.0;
-            binding.tvBsDetails.setText(String.format(Locale.US,
-                    "d1: %.6f  |  d2: %.6f\nPut-Call Parity Residual: %.2e\nExecution: %.3f ms (Local Offline)  •  %s",
-                    result.getD1(), result.getD2(), result.getPutCallParityResidual(), execMs, ts));
-
-            if (lastInput != null) {
-                renderCharts(lastInput);
-            }
+            renderResult(result);
         });
 
         viewModel.getBsError().observe(getViewLifecycleOwner(), err -> {
@@ -82,6 +79,31 @@ public class BlackScholesFragment extends Fragment {
                 viewModel.clearReuse();
             }
         });
+    }
+
+    private void renderResult(BlackScholesResult result) {
+        String code = viewModel.getSettingsManager().getPreferredCurrency();
+        int prec = viewModel.getSettingsManager().getPrecisionDecimals();
+        boolean indian = viewModel.getSettingsManager().isIndianGrouping();
+
+        binding.cardBsGuide.setVisibility(View.GONE);
+        if (binding.cardBsResult.getVisibility() != View.VISIBLE) {
+            binding.cardBsResult.setAlpha(0f);
+            binding.cardBsResult.setVisibility(View.VISIBLE);
+            binding.cardBsResult.animate().alpha(1f).setDuration(180).start();
+        }
+        binding.tvCallPrice.setText(CurrencyManager.formatAnalytical(result.getCallPrice(), code, prec, indian));
+        binding.tvPutPrice.setText(CurrencyManager.formatAnalytical(result.getPutPrice(), code, prec, indian));
+
+        String ts = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date());
+        double execMs = result.getExecutionTimeNanos() / 1_000_000.0;
+        binding.tvBsDetails.setText(String.format(Locale.US,
+                "Denomination: %s\nd1: %.6f  |  d2: %.6f\nPut-Call Parity Residual: %.2e\nExecution: %.3f ms (Local Offline)  •  %s",
+                code, result.getD1(), result.getD2(), result.getPutCallParityResidual(), execMs, ts));
+
+        if (lastInput != null) {
+            renderCharts(lastInput);
+        }
     }
 
     private void renderCharts(OptionInput base) {
@@ -159,22 +181,31 @@ public class BlackScholesFragment extends Fragment {
 
     private void saveLastResult() {
         if (lastInput == null || lastResult == null) return;
+        String code = viewModel.getSettingsManager().getPreferredCurrency();
+        int prec = viewModel.getSettingsManager().getPrecisionDecimals();
+        boolean indian = viewModel.getSettingsManager().isIndianGrouping();
         String summary = String.format(Locale.US,
-                "S=%.2f K=%.2f -> Call=$%.4f, Put=$%.4f",
-                lastInput.getStockPrice(), lastInput.getStrikePrice(),
-                lastResult.getCallPrice(), lastResult.getPutPrice());
+                "S=%.2f K=%.2f (%s) -> Call=%s, Put=%s",
+                lastInput.getStockPrice(), lastInput.getStrikePrice(), code,
+                CurrencyManager.formatAnalytical(lastResult.getCallPrice(), code, prec, indian),
+                CurrencyManager.formatAnalytical(lastResult.getPutPrice(), code, prec, indian));
         viewModel.saveCalculation("BLACK_SCHOLES", lastInput, lastResult, summary,
                 lastResult.getExecutionTimeNanos(), "LOCAL");
-        Toast.makeText(requireContext(), "Saved to History", Toast.LENGTH_SHORT).show();
+        Toast.makeText(requireContext(), "Saved to History (" + code + ")", Toast.LENGTH_SHORT).show();
     }
 
     private void shareLastResult() {
         if (lastInput == null || lastResult == null) return;
+        String code = viewModel.getSettingsManager().getPreferredCurrency();
+        int prec = viewModel.getSettingsManager().getPrecisionDecimals();
+        boolean indian = viewModel.getSettingsManager().isIndianGrouping();
         String shareText = String.format(Locale.US,
-                "PanamaMatrix Black-Scholes Result\nS=%.2f, K=%.2f, r=%.2f%%, \u03C3=%.2f%%, T=%.2fy\nCall: $%.4f | Put: $%.4f",
-                lastInput.getStockPrice(), lastInput.getStrikePrice(),
+                "PanamaMatrix Black-Scholes Result (%s)\nS=%.2f, K=%.2f, r=%.2f%%, \u03C3=%.2f%%, T=%.2fy\nCall: %s | Put: %s",
+                code, lastInput.getStockPrice(), lastInput.getStrikePrice(),
                 lastInput.getRiskFreeRate() * 100.0, lastInput.getVolatility() * 100.0,
-                lastInput.getTimeToExpiration(), lastResult.getCallPrice(), lastResult.getPutPrice());
+                lastInput.getTimeToExpiration(),
+                CurrencyManager.formatAnalytical(lastResult.getCallPrice(), code, prec, indian),
+                CurrencyManager.formatAnalytical(lastResult.getPutPrice(), code, prec, indian));
         Intent intent = new Intent(Intent.ACTION_SEND);
         intent.setType("text/plain");
         intent.putExtra(Intent.EXTRA_TEXT, shareText);

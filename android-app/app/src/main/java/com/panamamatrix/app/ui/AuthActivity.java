@@ -13,7 +13,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.panamamatrix.app.databinding.ActivityAuthBinding;
 import com.panamamatrix.app.network.PanamaApiService;
 import com.panamamatrix.app.repository.PricingRepository;
+import com.panamamatrix.app.util.CurrencyManager;
 import com.panamamatrix.app.util.InsetsHelper;
+import com.panamamatrix.app.util.SettingsManager;
 import com.panamamatrix.app.util.TokenStorage;
 
 public class AuthActivity extends AppCompatActivity {
@@ -21,6 +23,8 @@ public class AuthActivity extends AppCompatActivity {
     private ActivityAuthBinding binding;
     private PricingRepository repository;
     private TokenStorage tokenStorage;
+    private SettingsManager settingsManager;
+    private String selectedRegCurrency;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,6 +36,15 @@ public class AuthActivity extends AppCompatActivity {
 
         repository = new PricingRepository(this);
         tokenStorage = new TokenStorage(this);
+        settingsManager = new SettingsManager(this);
+        selectedRegCurrency = settingsManager.getPreferredCurrency();
+        updateRegCurrencyLabel();
+
+        binding.btnRegCurrency.setOnClickListener(v ->
+                CurrencyPickerDialog.show(this, selectedRegCurrency, item -> {
+                    selectedRegCurrency = item.code;
+                    updateRegCurrencyLabel();
+                }));
 
         showPanel(binding.panelWelcome);
 
@@ -139,7 +152,7 @@ public class AuthActivity extends AppCompatActivity {
 
         setLoading(true);
         binding.tvAuthError.setVisibility(View.GONE);
-        repository.register(name, email, pwd, new PricingRepository.Callback<>() {
+        repository.register(name, email, pwd, selectedRegCurrency, new PricingRepository.Callback<>() {
             @Override public void onSuccess(PanamaApiService.AuthResponse result) {
                 runOnUiThread(() -> {
                     setLoading(false);
@@ -226,6 +239,11 @@ public class AuthActivity extends AppCompatActivity {
 
     private String textOf(android.widget.EditText et) {
         return et.getText() == null ? "" : et.getText().toString().trim();
+    }
+
+    private void updateRegCurrencyLabel() {
+        CurrencyManager.CurrencyItem item = CurrencyManager.getItem(selectedRegCurrency);
+        binding.btnRegCurrency.setText("Preferred Currency: " + item.code + " (" + item.symbol + ")");
     }
 
     private void goToMain() {

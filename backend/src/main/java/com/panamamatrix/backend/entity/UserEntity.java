@@ -23,6 +23,12 @@ public class UserEntity {
     @Column(nullable = false, length = 30)
     private String role = "USER";
 
+    @Column(nullable = false, length = 3)
+    private String preferredCurrency = "USD";
+
+    @Column(nullable = false)
+    private boolean indianGrouping = false;
+
     @Column(nullable = false)
     private Instant createdAt = Instant.now();
 
@@ -35,5 +41,9 @@ public class UserEntity {
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+    public String getPreferredCurrency() { return preferredCurrency; }
+    public void setPreferredCurrency(String preferredCurrency) { this.preferredCurrency = preferredCurrency; }
+    public boolean isIndianGrouping() { return indianGrouping; }
+    public void setIndianGrouping(boolean indianGrouping) { this.indianGrouping = indianGrouping; }
     public Instant getCreatedAt() { return createdAt; }
 }

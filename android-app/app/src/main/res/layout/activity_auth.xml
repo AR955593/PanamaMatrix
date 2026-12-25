@@ -269,6 +269,14 @@
                     android:inputType="textPassword" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRegCurrency"
+                style="@style/PanamaOutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="Preferred Currency: INR (₹)" />
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

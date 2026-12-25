@@ -12,12 +12,14 @@ public final class CsvExporter {
 
     public static String toCsv(List<CalculationEntity> items) {
         StringBuilder sb = new StringBuilder();
-        sb.append("ID,Type,Mode,Timestamp,ExecutionTimeNs,Summary,Inputs,Outputs\n");
+        sb.append("ID,Type,Mode,Currency,Precision,Timestamp,ExecutionTimeNs,Summary,Inputs,Outputs\n");
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
         for (CalculationEntity e : items) {
             sb.append(e.id).append(',')
                     .append(escape(e.calculationType)).append(',')
                     .append(escape(e.executionMode)).append(',')
+                    .append(escape(e.currencyCode)).append(',')
+                    .append(e.precisionDecimals).append(',')
                     .append(escape(sdf.format(new Date(e.timestampEpochMs)))).append(',')
                     .append(e.executionTimeNanos).append(',')
                     .append(escape(e.summaryText)).append(',')

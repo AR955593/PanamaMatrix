@@ -49,7 +49,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.Holder> 
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         CalculationEntity e = items.get(position);
         holder.binding.tvItemType.setText(e.calculationType);
-        holder.binding.tvItemMode.setText(e.executionMode);
+        holder.binding.tvItemMode.setText(e.executionMode + " • " + e.currencyCode);
         holder.binding.tvItemSummary.setText(e.summaryText);
         holder.binding.tvItemMeta.setText(String.format(Locale.US, "%s  |  %.2f ms",
                 sdf.format(new Date(e.timestampEpochMs)),

@@ -20,6 +20,32 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
+            android:text="Currency &amp; Number Formatting"
+            android:textColor="@color/pm_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSettingsCurrency"
+            style="@style/PanamaOutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:text="Preferred Currency: USD ($)" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchIndianGrouping"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="Use Indian Lakh / Crore Grouping (en-IN)"
+            android:textColor="@color/pm_text_primary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
             android:text="Appearance Theme"
             android:textColor="@color/pm_text_primary"
             android:textSize="15sp"

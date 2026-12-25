@@ -69,6 +69,7 @@ public interface PanamaApiService {
         public String fullName;
         public String email;
         public String password;
+        public String preferredCurrency;
     }
 
     class LoginBody {
@@ -82,6 +83,8 @@ public interface PanamaApiService {
 
     class UpdateProfileBody {
         public String fullName;
+        public String preferredCurrency;
+        public Boolean indianGrouping;
     }
 
     class ChangePasswordBody {
@@ -103,6 +106,8 @@ public interface PanamaApiService {
         public String fullName;
         public String email;
         public String role;
+        public String preferredCurrency;
+        public boolean indianGrouping;
     }
 
     class AuthResponse {

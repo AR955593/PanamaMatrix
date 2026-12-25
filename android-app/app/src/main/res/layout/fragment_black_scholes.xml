@@ -11,11 +11,26 @@
         android:orientation="vertical"
         android:padding="@dimen/space_md">
 
-        <TextView
-            style="@style/PanamaPageHeader"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Black-Scholes-Merton" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/PanamaPageHeader"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Black-Scholes-Merton" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBsCurrency"
+                style="@style/PanamaOutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="USD ($)" />
+        </LinearLayout>
 
         <TextView
             style="@style/PanamaSubtitle"
@@ -246,12 +261,12 @@
 
                         <TextView
                             android:id="@+id/tvCallPrice"
+                            style="@style/PanamaMetricHero"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_xs"
-                            android:textColor="@color/emerald_green"
-                            android:textSize="24sp"
-                            android:textStyle="bold" />
+                            android:textColor="@color/pm_primary"
+                            android:textSize="24sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -278,12 +293,12 @@
 
                         <TextView
                             android:id="@+id/tvPutPrice"
+                            style="@style/PanamaMetricHero"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_xs"
-                            android:textColor="@color/crimson_red"
-                            android:textSize="24sp"
-                            android:textStyle="bold" />
+                            android:textColor="@color/pm_secondary"
+                            android:textSize="24sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>

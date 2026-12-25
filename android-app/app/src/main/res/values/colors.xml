@@ -1,38 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- V2.0 Brand & FinTech Palette -->
-    <color name="navy_deep">#080F1E</color>
-    <color name="navy_surface">#111C2E</color>
-    <color name="navy_elevated">#17263B</color>
-    <color name="electric_blue">#3B82F6</color>
-    <color name="electric_blue_dark">#2563EB</color>
-    <color name="emerald_green">#10B981</color>
-    <color name="emerald_dark">#059669</color>
-    <color name="crimson_red">#EF4444</color>
-    <color name="amber_warn">#F59E0B</color>
+    <!-- Official V4.0 Midnight Teal & Champagne Gold Palette -->
+    <color name="teal_dark_bg">#0A141C</color>
+    <color name="teal_dark_surface">#12232D</color>
+    <color name="teal_dark_elevated">#1B303B</color>
+    <color name="teal_accent_dark">#48C9B0</color>
+    <color name="champagne_dark">#C8AE7D</color>
+    <color name="teal_text_primary_dark">#F1F5F4</color>
+    <color name="teal_text_secondary_dark">#94A8B3</color>
+    <color name="teal_border_dark">#2B414D</color>
+    <color name="teal_error_dark">#E57979</color>
+    <color name="teal_warn_dark">#DDB66A</color>
+    <color name="teal_disabled_dark">#22343D</color>
 
     <!-- Light Theme Tokens -->
-    <color name="light_bg">#F1F5F9</color>
+    <color name="light_bg">#F4F6F5</color>
     <color name="light_surface">#FFFFFF</color>
-    <color name="light_elevated">#E2E8F0</color>
-    <color name="light_text_primary">#0F172A</color>
-    <color name="light_text_secondary">#475569</color>
-    <color name="light_border">#CBD5E1</color>
+    <color name="light_elevated">#EAF0EE</color>
+    <color name="teal_accent_light">#087F70</color>
+    <color name="champagne_light">#8B6B37</color>
+    <color name="light_text_primary">#142C35</color>
+    <color name="light_text_secondary">#526A73</color>
+    <color name="light_border">#DCE5E3</color>
+    <color name="light_error">#B83D45</color>
 
-    <!-- Dark Theme Tokens -->
-    <color name="dark_text_primary">#F8FAFC</color>
-    <color name="dark_text_secondary">#94A3B8</color>
-    <color name="dark_border">#26364D</color>
-
-    <!-- Semantic Tokens (Light default here, Dark overridden in values-night) -->
+    <!-- Semantic Tokens (Light default; Dark overridden in values-night) -->
     <color name="pm_background">@color/light_bg</color>
     <color name="pm_surface">@color/light_surface</color>
     <color name="pm_surface_elevated">@color/light_elevated</color>
-    <color name="pm_primary">@color/electric_blue_dark</color>
-    <color name="pm_secondary">@color/emerald_dark</color>
+    <color name="pm_primary">@color/teal_accent_light</color>
+    <color name="pm_on_primary">#FFFFFF</color>
+    <color name="pm_secondary">@color/champagne_light</color>
+    <color name="pm_success">@color/teal_accent_light</color>
+    <color name="pm_warning">@color/champagne_light</color>
+    <color name="pm_error">@color/light_error</color>
+    <color name="pm_disabled">@color/light_elevated</color>
     <color name="pm_text_primary">@color/light_text_primary</color>
     <color name="pm_text_secondary">@color/light_text_secondary</color>
     <color name="pm_divider">@color/light_border</color>
-    <color name="pm_on_primary">#FFFFFF</color>
-    <color name="pm_error">@color/crimson_red</color>
+
+    <!-- Legacy aliases kept for existing XML compatibility -->
+    <color name="navy_deep">@color/teal_dark_bg</color>
+    <color name="dark_text_primary">@color/teal_text_primary_dark</color>
+    <color name="emerald_green">@color/teal_accent_dark</color>
+    <color name="crimson_red">@color/pm_error</color>
+    <color name="amber_warn">@color/pm_warning</color>
 </resources>

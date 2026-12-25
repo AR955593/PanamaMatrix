@@ -47,6 +47,16 @@ public class DashboardFragment extends Fragment {
         viewModel.getBackendStatusText().observe(getViewLifecycleOwner(), status ->
                 binding.tvBackendStatus.setText("Engine Status: " + status));
 
+        viewModel.getPreferredCurrency().observe(getViewLifecycleOwner(), code -> {
+            com.panamamatrix.app.util.CurrencyManager.CurrencyItem item =
+                    com.panamamatrix.app.util.CurrencyManager.getItem(code);
+            binding.btnDashCurrency.setText(item.code + " (" + item.symbol + ")");
+        });
+
+        binding.btnDashCurrency.setOnClickListener(v ->
+                CurrencyPickerDialog.show(requireContext(), viewModel.getSettingsManager().getPreferredCurrency(),
+                        item -> viewModel.setPreferredCurrency(item.code)));
+
         binding.btnRefreshBackend.setOnClickListener(v -> viewModel.checkBackendStatus());
 
         MainActivity act = (MainActivity) requireActivity();
