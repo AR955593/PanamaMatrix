@@ -7,3 +7,4 @@ dependencyResolutionManagement {
 rootProject.name = "panama-backend"
 include(":pricing-core")
 project(":pricing-core").projectDir = file("../pricing-core")
+

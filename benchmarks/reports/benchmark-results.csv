@@ -1,0 +1,9 @@
+Benchmark,PortfolioSize,ScoreMs,ErrorMs,DerivativesPerSec
+scalarHeapBlackScholes,100000,7.4443,NaN,13433042.60
+scalarHeapGreeks,100000,9.4920,NaN,10535138.06
+scalarMonteCarlo,100000,1.5589,NaN,64147150.57
+scalarOffHeapBlackScholes,100000,9.7280,NaN,10279615.88
+vectorHeapBlackScholes256,100000,1.1114,NaN,89977287.55
+vectorHeapGreeks256,100000,1.3782,NaN,72559506.70
+vectorMonteCarlo256,100000,0.1079,NaN,926908166.32
+vectorOffHeapBlackScholes256,100000,1.8375,NaN,54422103.79

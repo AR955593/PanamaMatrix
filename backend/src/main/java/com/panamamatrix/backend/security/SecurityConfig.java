@@ -36,7 +36,17 @@ public class SecurityConfig {
                                 "/api/v1/auth/logout",
                                 "/api/v1/auth/password-reset/**",
                                 "/api/v1/system/**",
-                                "/api/v1/pricing/**"
+                                "/api/v1/pricing/**",
+                                "/api/v1/hpc/status",
+                                "/api/v1/hpc/capabilities",
+                                "/api/v1/hpc/memory",
+                                "/api/v1/hpc/vector",
+                                "/api/v1/hpc/native",
+                                "/api/v1/hpc/gc",
+                                "/api/v1/hpc/benchmark/results",
+                                "/api/v1/hpc/portfolio/**",
+                                "/api/v1/hpc/monte-carlo",
+                                "/api/v1/hpc/market-stream/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

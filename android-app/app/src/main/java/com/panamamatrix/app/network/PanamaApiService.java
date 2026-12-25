@@ -159,4 +159,57 @@ public interface PanamaApiService {
 
     @POST("api/v1/auth/password-reset/confirm")
     Call<Map<String, String>> confirmPasswordReset(@Body PasswordResetConfirmBody body);
+
+    // --- V3.0 HPC Control Center Endpoints ---
+    class PortfolioGreeksBody {
+        public int size;
+        public long seed = 42L;
+        public boolean useOffHeap = true;
+    }
+
+    class PortfolioRiskResponse {
+        public int portfolioSize;
+        public String engineMode;
+        public double totalMarketValue;
+        public double totalDelta;
+        public double totalGamma;
+        public double totalVegaPerPercent;
+        public double totalThetaDaily;
+        public double totalRhoPerPercent;
+        public long executionTimeNanos;
+    }
+
+    class MarketStreamResponse {
+        public long producedCount;
+        public long consumedCount;
+        public long droppedCount;
+        public long repricingTriggers;
+        public double throughputEventsPerSec;
+        public double avgLatencyMicros;
+        public double p99LatencyMicros;
+        public double maxLatencyMicros;
+        public int ringBufferSize;
+        public boolean simulatedMarketData;
+    }
+
+    @GET("api/v1/hpc/status")
+    Call<Map<String, Object>> getHpcStatus();
+
+    @GET("api/v1/hpc/capabilities")
+    Call<Map<String, Object>> getHpcCapabilities();
+
+    @GET("api/v1/hpc/memory")
+    Call<Map<String, Object>> getHpcMemory();
+
+    @GET("api/v1/hpc/gc")
+    Call<Map<String, Object>> getHpcGc();
+
+    @GET("api/v1/hpc/benchmark/results")
+    Call<Map<String, Object>> getHpcBenchmarkResults();
+
+    @POST("api/v1/hpc/portfolio/greeks")
+    Call<PortfolioRiskResponse> runHpcPortfolioGreeks(@Body PortfolioGreeksBody body);
+
+    @POST("api/v1/hpc/market-stream/run")
+    Call<MarketStreamResponse> runHpcMarketStream(@retrofit2.http.Query("events") int events);
 }

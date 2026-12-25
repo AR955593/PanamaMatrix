@@ -28,6 +28,7 @@ public class AuthService {
     private final long refreshTokenExpirationMs;
     private final long resetTokenExpirationMs;
     private final boolean mailConfigured;
+    private final boolean exposeDevResetToken;
 
     public AuthService(
             UserRepository userRepository,
@@ -37,7 +38,8 @@ public class AuthService {
             JwtService jwtService,
             @Value("${panama.security.refresh-token-expiration-ms:604800000}") long refreshTokenExpirationMs,
             @Value("${panama.security.reset-token-expiration-ms:900000}") long resetTokenExpirationMs,
-            @Value("${panama.mail.configured:false}") boolean mailConfigured) {
+            @Value("${panama.mail.configured:false}") boolean mailConfigured,
+            @Value("${panama.mail.expose-dev-reset-token:false}") boolean exposeDevResetToken) {
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.resetTokenRepository = resetTokenRepository;
@@ -46,6 +48,7 @@ public class AuthService {
         this.refreshTokenExpirationMs = refreshTokenExpirationMs;
         this.resetTokenExpirationMs = resetTokenExpirationMs;
         this.mailConfigured = mailConfigured;
+        this.exposeDevResetToken = exposeDevResetToken;
     }
 
     @Transactional
@@ -146,8 +149,10 @@ public class AuthService {
         resetTokenRepository.save(entity);
 
         if (!mailConfigured) {
-            resp.message = "Email delivery (SMTP) is not configured on this server. Configure spring.mail.* and PANAMA_MAIL_CONFIGURED=true for email delivery. Single-use reset token returned for local verification.";
-            resp.devResetToken = rawToken;
+            resp.message = "Email delivery (SMTP) is not configured on this server. Configure spring.mail.* and PANAMA_MAIL_CONFIGURED=true for email delivery.";
+            if (exposeDevResetToken) {
+                resp.devResetToken = rawToken;
+            }
         } else {
             resp.message = "Password reset instructions sent.";
         }

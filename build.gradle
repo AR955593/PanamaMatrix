@@ -1,0 +1,4 @@
+allprojects {
+    group = 'com.panamamatrix'
+    version = '3.0.0'
+}

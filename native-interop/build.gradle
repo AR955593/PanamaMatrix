@@ -1,0 +1,26 @@
+plugins {
+    id 'java-library'
+}
+
+if (System.getenv("CI") == null) {
+    layout.buildDirectory.set(file("${System.getProperty('java.io.tmpdir')}/panamamatrix-native-interop-build"))
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    sourceCompatibility = JavaVersion.VERSION_24
+    targetCompatibility = JavaVersion.VERSION_24
+}
+
+dependencies {
+    implementation project(':hpc-engine')
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+    jvmArgs '--enable-native-access=ALL-UNNAMED', '--add-modules', 'jdk.incubator.vector'
+}

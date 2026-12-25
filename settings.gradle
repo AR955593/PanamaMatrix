@@ -1,0 +1,26 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'PanamaMatrix'
+
+include ':pricing-core'
+include ':hpc-engine'
+include ':native-interop'
+include ':market-data'
+include ':benchmarks'
+include ':cli'
+include ':backend'
