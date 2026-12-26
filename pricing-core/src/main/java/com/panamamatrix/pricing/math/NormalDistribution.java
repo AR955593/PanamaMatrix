@@ -56,16 +56,23 @@ public final class NormalDistribution {
             }
             return 1.0 - erfVal;
         } else if (absX <= 4.0) {
-            double num = (((((((5.64188496988670089e-1 * absX + 8.88314979438837594e0) * absX
-                    + 6.61191906371416295e1) * absX + 2.98635138197400131e2) * absX
-                    + 8.81952221241769090e2) * absX + 1.71204761263407058e3) * absX
-                    + 2.05107837782607147e3) * absX + 1.23033935479799725e3) * absX
-                    + 2.15311535474403846e-8;
-            double den = (((((((1.57449261107098347e1 * absX + 1.17693950891312499e2) * absX
-                    + 5.37181101862009858e2) * absX + 1.62138957456669019e3) * absX
-                    + 3.29079923573345963e3) * absX + 4.36261909014324716e3) * absX
-                    + 3.43936767414372164e3) * absX + 1.23033935480374942e3);
-            result = Math.exp(-absX * absX) * (num / den);
+            double xnum = 2.15311535474403846e-8 * absX;
+            double xden = absX;
+            xnum = (xnum + 5.64188496988670089e-1) * absX;
+            xden = (xden + 1.57449261107098347e1) * absX;
+            xnum = (xnum + 8.88314979438837594e0) * absX;
+            xden = (xden + 1.17693950891312499e2) * absX;
+            xnum = (xnum + 6.61191906371416295e1) * absX;
+            xden = (xden + 5.37181101862009858e2) * absX;
+            xnum = (xnum + 2.98635138197400131e2) * absX;
+            xden = (xden + 1.62138957456669019e3) * absX;
+            xnum = (xnum + 8.81952221241769090e2) * absX;
+            xden = (xden + 3.29079923573345963e3) * absX;
+            xnum = (xnum + 1.71204761263407058e3) * absX;
+            xden = (xden + 4.36261909014324716e3) * absX;
+            xnum = (xnum + 2.05107837782607147e3) * absX;
+            xden = (xden + 3.43936767414372164e3) * absX;
+            result = Math.exp(-absX * absX) * (xnum + 1.23033935479799725e3) / (xden + 1.23033935480374942e3);
         } else {
             double z = 1.0 / (absX * absX);
             double num = (((1.63153871373020978e-2 * z + 3.05326634961232344e-1) * z

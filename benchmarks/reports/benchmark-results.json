@@ -1,0 +1,20 @@
+{
+  "timestamp":"2026-12-25T06:01:08.823757400Z",
+  "javaVersion":"25.0.5.1",
+  "os":"Windows 11",
+  "portfolioSize":100000,
+  "warmup":1,
+  "measurement":2,
+  "forks":1,
+  "speedups":{"vectorHeapBs":6.70,"vectorOffHeapBs":4.05,"vectorGreeks":6.89},
+  "results":[
+    {"benchmark":"scalarHeapBlackScholes","scoreMs":7.4443,"errorMs":NaN,"derivativesPerSec":13433042.60},
+    {"benchmark":"scalarHeapGreeks","scoreMs":9.4920,"errorMs":NaN,"derivativesPerSec":10535138.06},
+    {"benchmark":"scalarMonteCarlo","scoreMs":1.5589,"errorMs":NaN,"derivativesPerSec":64147150.57},
+    {"benchmark":"scalarOffHeapBlackScholes","scoreMs":9.7280,"errorMs":NaN,"derivativesPerSec":10279615.88},
+    {"benchmark":"vectorHeapBlackScholes256","scoreMs":1.1114,"errorMs":NaN,"derivativesPerSec":89977287.55},
+    {"benchmark":"vectorHeapGreeks256","scoreMs":1.3782,"errorMs":NaN,"derivativesPerSec":72559506.70},
+    {"benchmark":"vectorMonteCarlo256","scoreMs":0.1079,"errorMs":NaN,"derivativesPerSec":926908166.32},
+    {"benchmark":"vectorOffHeapBlackScholes256","scoreMs":1.8375,"errorMs":NaN,"derivativesPerSec":54422103.79}
+  ]
+}

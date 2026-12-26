@@ -13,18 +13,15 @@ public interface CalculationDao {
     @Insert
     long insert(CalculationEntity entity);
 
-    @Query("SELECT * FROM calculations ORDER BY timestampEpochMs DESC")
-    LiveData<List<CalculationEntity>> getAllLive();
+    @Query("SELECT * FROM calculations WHERE ownerId = :ownerId ORDER BY timestampEpochMs DESC")
+    LiveData<List<CalculationEntity>> getAllLive(String ownerId);
 
-    @Query("SELECT * FROM calculations ORDER BY timestampEpochMs DESC LIMIT :limit")
-    LiveData<List<CalculationEntity>> getRecentLive(int limit);
-
-    @Query("SELECT * FROM calculations ORDER BY timestampEpochMs DESC")
-    List<CalculationEntity> getAllSync();
+    @Query("SELECT * FROM calculations WHERE ownerId = :ownerId ORDER BY timestampEpochMs DESC LIMIT :limit")
+    LiveData<List<CalculationEntity>> getRecentLive(String ownerId, int limit);
 
     @Query("DELETE FROM calculations WHERE id = :id")
     void deleteById(long id);
 
-    @Query("DELETE FROM calculations")
-    void clearAll();
+    @Query("DELETE FROM calculations WHERE ownerId = :ownerId")
+    void clearAll(String ownerId);
 }

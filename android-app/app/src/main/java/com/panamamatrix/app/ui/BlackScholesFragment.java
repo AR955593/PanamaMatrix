@@ -1,5 +1,6 @@
 package com.panamamatrix.app.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,12 +14,17 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.gson.Gson;
 import com.panamamatrix.app.databinding.FragmentBlackScholesBinding;
+import com.panamamatrix.app.util.CurrencyManager;
+import com.panamamatrix.app.util.MotionHelper;
 import com.panamamatrix.app.viewmodel.MainViewModel;
+import com.panamamatrix.pricing.engine.BlackScholesEngine;
 import com.panamamatrix.pricing.model.BlackScholesResult;
 import com.panamamatrix.pricing.model.OptionInput;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 public class BlackScholesFragment extends Fragment {
@@ -44,38 +50,88 @@ public class BlackScholesFragment extends Fragment {
         binding.btnResetBs.setOnClickListener(v -> resetForm());
         binding.btnCalculateBs.setOnClickListener(v -> submitCalculation());
         binding.btnSaveBs.setOnClickListener(v -> saveLastResult());
+        binding.btnShareBs.setOnClickListener(v -> shareLastResult());
+        binding.btnBsCurrency.setOnClickListener(v ->
+                CurrencyPickerDialog.show(requireContext(), viewModel.getSettingsManager().getPreferredCurrency(),
+                        item -> viewModel.setPreferredCurrency(item.code)));
+
+        viewModel.getPreferredCurrency().observe(getViewLifecycleOwner(), code -> {
+            CurrencyManager.CurrencyItem item = CurrencyManager.getItem(code);
+            binding.btnBsCurrency.setText(item.code + " (" + item.symbol + ")");
+            if (lastResult != null) {
+                renderResult(lastResult);
+            }
+        });
 
         viewModel.getBsResult().observe(getViewLifecycleOwner(), result -> {
             if (result == null) return;
             lastResult = result;
-            int prec = viewModel.getSettingsManager().getPrecisionDecimals();
-            String fmt = "%." + prec + "f";
-            binding.cardBsResult.setVisibility(View.VISIBLE);
-            binding.tvCallPrice.setText("$" + String.format(Locale.US, fmt, result.getCallPrice()));
-            binding.tvPutPrice.setText("$" + String.format(Locale.US, fmt, result.getPutPrice()));
-
-            String ts = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date());
-            double execMs = result.getExecutionTimeNanos() / 1_000_000.0;
-            binding.tvBsDetails.setText(String.format(Locale.US,
-                    "d1: %.6f  |  d2: %.6f\nPut-Call Parity Residual: %.2e\nExecution Time: %.3f ms\nTimestamp: %s\nMethod: Local Java pricing-core (Offline)",
-                    result.getD1(), result.getD2(), result.getPutCallParityResidual(), execMs, ts));
+            renderResult(result);
         });
 
         viewModel.getBsError().observe(getViewLifecycleOwner(), err -> {
-            if (err != null) {
-                Toast.makeText(requireContext(), err, Toast.LENGTH_LONG).show();
-            }
+            if (err != null) Toast.makeText(requireContext(), err, Toast.LENGTH_LONG).show();
         });
 
         viewModel.getReuseCalculation().observe(getViewLifecycleOwner(), entity -> {
             if (entity != null && "BLACK_SCHOLES".equals(entity.calculationType)) {
                 OptionInput reused = new Gson().fromJson(entity.inputsJson, OptionInput.class);
-                if (reused != null) {
-                    fillInputs(reused);
-                }
+                if (reused != null) fillInputs(reused);
                 viewModel.clearReuse();
             }
         });
+    }
+
+    private void renderResult(BlackScholesResult result) {
+        String code = viewModel.getSettingsManager().getPreferredCurrency();
+        int prec = viewModel.getSettingsManager().getPrecisionDecimals();
+        boolean indian = viewModel.getSettingsManager().isIndianGrouping();
+
+        binding.cardBsGuide.setVisibility(View.GONE);
+        if (binding.cardBsResult.getVisibility() != View.VISIBLE) {
+            MotionHelper.revealCard(binding.cardBsResult);
+        }
+        MotionHelper.animateMonetaryValue(binding.tvCallPrice, result.getCallPrice(), code, prec, indian);
+        MotionHelper.animateMonetaryValue(binding.tvPutPrice, result.getPutPrice(), code, prec, indian);
+
+        String ts = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date());
+        double execMs = result.getExecutionTimeNanos() / 1_000_000.0;
+        double intrinsicCall = lastInput != null ? Math.max(lastInput.getStockPrice() - lastInput.getStrikePrice(), 0.0) : 0.0;
+        double timeValCall = Math.max(0.0, result.getCallPrice() - intrinsicCall);
+        binding.tvBsDetails.setText(String.format(Locale.US,
+                "Denomination: %s\nCall Intrinsic: %s  |  Time Value: %s\nd1: %.6f  |  d2: %.6f\nPut-Call Parity Residual: %.2e\nExecution: %.3f ms (Local Engine)  •  %s",
+                code,
+                CurrencyManager.formatAnalytical(intrinsicCall, code, prec, indian),
+                CurrencyManager.formatAnalytical(timeValCall, code, prec, indian),
+                result.getD1(), result.getD2(), result.getPutCallParityResidual(), execMs, ts));
+
+        if (lastInput != null) {
+            renderCharts(lastInput);
+        }
+    }
+
+    private void renderCharts(OptionInput base) {
+        BlackScholesEngine engine = new BlackScholesEngine();
+        List<Double> callTheo = new ArrayList<>();
+        List<Double> putTheo = new ArrayList<>();
+        List<Double> callPayoff = new ArrayList<>();
+        List<Double> putPayoff = new ArrayList<>();
+
+        double k = base.getStrikePrice();
+        int steps = 25;
+        for (int i = 0; i <= steps; i++) {
+            double spot = k * (0.6 + 0.8 * i / (double) steps);
+            BlackScholesResult r = engine.price(new OptionInput(
+                    spot, k, base.getRiskFreeRate(), base.getVolatility(),
+                    base.getTimeToExpiration(), base.getDividendYield()));
+            callTheo.add(r.getCallPrice());
+            putTheo.add(r.getPutPrice());
+            callPayoff.add(Math.max(spot - k, 0.0));
+            putPayoff.add(Math.max(k - spot, 0.0));
+        }
+
+        binding.chartBsCurve.setMultiLineData(callTheo, putTheo, "Call Value", "Put Value");
+        binding.chartBsPayoff.setMultiLineData(callPayoff, putPayoff, "Call Payoff", "Put Payoff");
     }
 
     private void loadExample() {
@@ -104,6 +160,7 @@ public class BlackScholesFragment extends Fragment {
         binding.etTime.setText("");
         binding.etDividend.setText("");
         binding.cardBsResult.setVisibility(View.GONE);
+        binding.cardBsGuide.setVisibility(View.VISIBLE);
     }
 
     private void submitCalculation() {
@@ -115,14 +172,12 @@ public class BlackScholesFragment extends Fragment {
             double t = parsePositive(binding.etTime.getText(), "Time to Expiry");
             String divStr = binding.etDividend.getText() == null ? "" : binding.etDividend.getText().toString().trim();
             double q = divStr.isEmpty() ? 0.0 : Double.parseDouble(divStr) / 100.0;
-            if (q < 0.0 || !Double.isFinite(q)) {
-                throw new IllegalArgumentException("Dividend yield must be >= 0");
-            }
+            if (q < 0.0 || !Double.isFinite(q)) throw new IllegalArgumentException("Dividend yield must be >= 0");
 
             lastInput = new OptionInput(s, k, r, sigma, t, q);
             viewModel.calculateBlackScholes(lastInput);
         } catch (NumberFormatException e) {
-            Toast.makeText(requireContext(), "Please enter valid numeric values.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), "Enter valid numeric values.", Toast.LENGTH_SHORT).show();
         } catch (IllegalArgumentException e) {
             Toast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
         }
@@ -130,13 +185,35 @@ public class BlackScholesFragment extends Fragment {
 
     private void saveLastResult() {
         if (lastInput == null || lastResult == null) return;
+        String code = viewModel.getSettingsManager().getPreferredCurrency();
+        int prec = viewModel.getSettingsManager().getPrecisionDecimals();
+        boolean indian = viewModel.getSettingsManager().isIndianGrouping();
         String summary = String.format(Locale.US,
-                "S=%.2f K=%.2f -> Call=$%.4f, Put=$%.4f",
-                lastInput.getStockPrice(), lastInput.getStrikePrice(),
-                lastResult.getCallPrice(), lastResult.getPutPrice());
+                "S=%.2f K=%.2f (%s) -> Call=%s, Put=%s",
+                lastInput.getStockPrice(), lastInput.getStrikePrice(), code,
+                CurrencyManager.formatAnalytical(lastResult.getCallPrice(), code, prec, indian),
+                CurrencyManager.formatAnalytical(lastResult.getPutPrice(), code, prec, indian));
         viewModel.saveCalculation("BLACK_SCHOLES", lastInput, lastResult, summary,
                 lastResult.getExecutionTimeNanos(), "LOCAL");
-        Toast.makeText(requireContext(), "Saved to History", Toast.LENGTH_SHORT).show();
+        Toast.makeText(requireContext(), "Saved to History (" + code + ")", Toast.LENGTH_SHORT).show();
+    }
+
+    private void shareLastResult() {
+        if (lastInput == null || lastResult == null) return;
+        String code = viewModel.getSettingsManager().getPreferredCurrency();
+        int prec = viewModel.getSettingsManager().getPrecisionDecimals();
+        boolean indian = viewModel.getSettingsManager().isIndianGrouping();
+        String shareText = String.format(Locale.US,
+                "PanamaMatrix Black-Scholes Result (%s)\nS=%.2f, K=%.2f, r=%.2f%%, \u03C3=%.2f%%, T=%.2fy\nCall: %s | Put: %s",
+                code, lastInput.getStockPrice(), lastInput.getStrikePrice(),
+                lastInput.getRiskFreeRate() * 100.0, lastInput.getVolatility() * 100.0,
+                lastInput.getTimeToExpiration(),
+                CurrencyManager.formatAnalytical(lastResult.getCallPrice(), code, prec, indian),
+                CurrencyManager.formatAnalytical(lastResult.getPutPrice(), code, prec, indian));
+        Intent intent = new Intent(Intent.ACTION_SEND);
+        intent.setType("text/plain");
+        intent.putExtra(Intent.EXTRA_TEXT, shareText);
+        startActivity(Intent.createChooser(intent, "Share Option Price"));
     }
 
     private double parsePositive(CharSequence cs, String field) {
@@ -146,13 +223,9 @@ public class BlackScholesFragment extends Fragment {
     }
 
     private double parseFinite(CharSequence cs, String field) {
-        if (cs == null || cs.toString().trim().isEmpty()) {
-            throw new IllegalArgumentException(field + " is required");
-        }
+        if (cs == null || cs.toString().trim().isEmpty()) throw new IllegalArgumentException(field + " is required");
         double v = Double.parseDouble(cs.toString().trim());
-        if (!Double.isFinite(v)) {
-            throw new IllegalArgumentException(field + " must be finite");
-        }
+        if (!Double.isFinite(v)) throw new IllegalArgumentException(field + " must be finite");
         return v;
     }
 

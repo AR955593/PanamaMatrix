@@ -1,0 +1,35 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+if (System.getenv("CI") == null) {
+    layout.buildDirectory.set(file("${System.getProperty('java.io.tmpdir')}/panamamatrix-benchmarks-build"))
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+dependencies {
+    implementation project(':pricing-core')
+    implementation project(':hpc-engine')
+    implementation project(':native-interop')
+    implementation project(':market-data')
+    implementation 'org.openjdk.jmh:jmh-core:1.37'
+    annotationProcessor 'org.openjdk.jmh:jmh-generator-annprocess:1.37'
+}
+
+application {
+    mainClass = 'com.panamamatrix.benchmarks.BenchmarkRunner'
+    applicationDefaultJvmArgs = [
+            '--add-modules', 'jdk.incubator.vector',
+            '--enable-native-access=ALL-UNNAMED'
+    ]
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ['--add-modules', 'jdk.incubator.vector']
+}

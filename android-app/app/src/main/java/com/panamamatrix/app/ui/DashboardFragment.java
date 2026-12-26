@@ -13,10 +13,11 @@ import androidx.lifecycle.ViewModelProvider;
 import com.panamamatrix.app.R;
 import com.panamamatrix.app.database.CalculationEntity;
 import com.panamamatrix.app.databinding.FragmentDashboardBinding;
-import com.panamamatrix.app.util.RuntimeInspector;
+import com.panamamatrix.app.util.TokenStorage;
 import com.panamamatrix.app.viewmodel.MainViewModel;
 
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.Locale;
 
@@ -37,44 +38,64 @@ public class DashboardFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(requireActivity()).get(MainViewModel.class);
 
-        RuntimeInspector.RuntimeSnapshot snap = RuntimeInspector.capture();
-        binding.tvDashVectorStatus.setText(snap.vectorApiSupported
-                ? "Active on current runtime"
-                : "ART: Unsupported (Scalar fallback)");
-        binding.tvDashOffHeapStatus.setText(snap.panamaFfmSupported
-                ? "FFM Active"
-                : "Mobile: Fallback | Server: DirectBuffer");
+        TokenStorage ts = viewModel.getTokenStorage();
+        binding.tvDashGreeting.setText(ts.isAuthenticated() ? "Hello, " + ts.getUserName() : "Quantitative Workspace");
+        binding.tvDashAccountBadge.setText(ts.isAuthenticated()
+                ? "Authenticated (" + ts.getUserEmail() + ")"
+                : "Guest workspace • Local engine ready");
 
         viewModel.getBackendStatusText().observe(getViewLifecycleOwner(), status ->
-                binding.tvBackendStatus.setText("Backend: " + status));
+                binding.tvBackendStatus.setText("Engine Status: " + status));
+
+        viewModel.getPreferredCurrency().observe(getViewLifecycleOwner(), code -> {
+            com.panamamatrix.app.util.CurrencyManager.CurrencyItem item =
+                    com.panamamatrix.app.util.CurrencyManager.getItem(code);
+            binding.btnDashCurrency.setText(item.code + " (" + item.symbol + ")");
+        });
+
+        binding.btnDashCurrency.setOnClickListener(v ->
+                CurrencyPickerDialog.show(requireContext(), viewModel.getSettingsManager().getPreferredCurrency(),
+                        item -> viewModel.setPreferredCurrency(item.code)));
 
         binding.btnRefreshBackend.setOnClickListener(v -> viewModel.checkBackendStatus());
 
         MainActivity act = (MainActivity) requireActivity();
+        binding.btnDashProfile.setOnClickListener(v -> act.openSecondaryFragment(new ProfileFragment()));
         binding.cardBlackScholes.setOnClickListener(v -> act.navigateToTab(R.id.nav_black_scholes));
         binding.cardGreeks.setOnClickListener(v -> act.navigateToTab(R.id.nav_greeks));
         binding.cardMonteCarlo.setOnClickListener(v -> act.navigateToTab(R.id.nav_monte_carlo));
-        binding.cardHistory.setOnClickListener(v -> act.navigateToTab(R.id.nav_history));
         binding.cardPerformance.setOnClickListener(v -> act.openSecondaryFragment(new PerformanceFragment()));
-        binding.cardVectorInfo.setOnClickListener(v -> act.openSecondaryFragment(new PerformanceFragment()));
-        binding.cardOffHeapInfo.setOnClickListener(v -> act.openSecondaryFragment(new PerformanceFragment()));
-        binding.cardSettings.setOnClickListener(v -> act.openSecondaryFragment(new SettingsFragment()));
+        binding.btnStartFirstCalc.setOnClickListener(v -> act.navigateToTab(R.id.nav_black_scholes));
 
         SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, HH:mm", Locale.US);
-        viewModel.getRecentHistory(4).observe(getViewLifecycleOwner(), list -> {
+        viewModel.getAllHistory().observe(getViewLifecycleOwner(), list -> {
             if (list == null || list.isEmpty()) {
-                binding.tvRecentCalculations.setText("No saved calculations yet. Run a pricing model and tap Save.");
+                binding.tvTotalCalculations.setText("Saved Calculations: 0");
+                binding.tvRecentCalculations.setText("No saved calculations yet. Run Black-Scholes, Greeks, or Monte Carlo to build your quantitative log.");
+                binding.chartDashHistory.setVisibility(View.GONE);
+                binding.btnStartFirstCalc.setVisibility(View.VISIBLE);
                 return;
             }
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < list.size(); i++) {
-                CalculationEntity e = list.get(i);
-                sb.append("• [").append(e.calculationType).append(" | ").append(e.executionMode).append("] ")
-                        .append(e.summaryText)
-                        .append(" (").append(sdf.format(new Date(e.timestampEpochMs))).append(")");
-                if (i < list.size() - 1) sb.append("\n\n");
+
+            binding.tvTotalCalculations.setText("Saved Calculations: " + list.size());
+            CalculationEntity latest = list.get(0);
+            binding.tvRecentCalculations.setText(String.format(Locale.US,
+                    "Last Run: [%s • %s] %s (%s)",
+                    latest.calculationType, latest.executionMode,
+                    latest.summaryText, sdf.format(new Date(latest.timestampEpochMs))));
+
+            double bsCount = 0, greeksCount = 0, mcCount = 0;
+            for (CalculationEntity e : list) {
+                if ("BLACK_SCHOLES".equals(e.calculationType)) bsCount++;
+                else if ("GREEKS".equals(e.calculationType)) greeksCount++;
+                else if ("MONTE_CARLO".equals(e.calculationType)) mcCount++;
             }
-            binding.tvRecentCalculations.setText(sb.toString());
+            binding.chartDashHistory.setVisibility(View.VISIBLE);
+            binding.chartDashHistory.setBarData(
+                    Arrays.asList("Black-Scholes", "Greeks", "Monte Carlo"),
+                    Arrays.asList(bsCount, greeksCount, mcCount)
+            );
+            binding.btnStartFirstCalc.setVisibility(View.GONE);
         });
     }
 

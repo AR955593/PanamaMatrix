@@ -12,13 +12,16 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.gson.Gson;
+import com.panamamatrix.app.R;
 import com.panamamatrix.app.databinding.FragmentGreeksBinding;
 import com.panamamatrix.app.viewmodel.MainViewModel;
+import com.panamamatrix.pricing.engine.GreeksEngine;
 import com.panamamatrix.pricing.model.GreeksResult;
 import com.panamamatrix.pricing.model.OptionInput;
 import com.panamamatrix.pricing.model.OptionType;
 
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 public class GreeksFragment extends Fragment {
@@ -27,6 +30,7 @@ public class GreeksFragment extends Fragment {
     private MainViewModel viewModel;
     private OptionInput lastInput;
     private GreeksResult lastResult;
+    private String selectedMetric = "DELTA";
 
     @Nullable
     @Override
@@ -44,37 +48,43 @@ public class GreeksFragment extends Fragment {
         binding.btnCalculateGreeks.setOnClickListener(v -> submit());
         binding.btnSaveGreeks.setOnClickListener(v -> saveLast());
 
+        binding.cgGreekMetric.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.contains(R.id.chipGreekGamma)) selectedMetric = "GAMMA";
+            else if (checkedIds.contains(R.id.chipGreekVega)) selectedMetric = "VEGA";
+            else if (checkedIds.contains(R.id.chipGreekTheta)) selectedMetric = "THETA";
+            else selectedMetric = "DELTA";
+            if (lastInput != null && lastResult != null) {
+                renderSensitivityCurve(lastInput, lastResult.getOptionType());
+            }
+        });
+
         viewModel.getGreeksResult().observe(getViewLifecycleOwner(), res -> {
             if (res == null) return;
             lastResult = res;
             binding.cardGreeksResult.setVisibility(View.VISIBLE);
             int p = viewModel.getSettingsManager().getPrecisionDecimals();
+            String code = viewModel.getSettingsManager().getPreferredCurrency();
+            boolean indian = viewModel.getSettingsManager().isIndianGrouping();
             String f = "%." + p + "f";
+            String fairVal = com.panamamatrix.app.util.CurrencyManager.formatAnalytical(res.getOptionPrice(), code, p, indian);
             String text = String.format(Locale.US,
-                    "%s Option Price: $" + f + "\n\n" +
-                    "Delta (\u0394): " + f + " (price change per $1 underlying move)\n" +
-                    "Gamma (\u0393): " + f + " (Delta change per $1 underlying move)\n" +
-                    "Theta (\u0398) Annual: " + f + " / yr  |  Daily: " + f + " / day\n" +
-                    "Vega (\u03BD) Per 1%%: " + f + "  |  Per Unit: " + f + "\n" +
-                    "Rho (\u03C1) Per 1%%: " + f + "  |  Per Unit: " + f + "\n\n" +
+                    "%s Option Fair Value (%s): %s\n\n" +
+                    "Delta (\u0394): " + f + "  (dimensionless, price change per 1 unit underlying)\n" +
+                    "Gamma (\u0393): " + f + "  (Delta change per 1 unit underlying)\n" +
+                    "Theta (\u0398): " + f + "/yr  |  " + f + "/day (time decay)\n" +
+                    "Vega (\u03BD): " + f + " per 1%% vol  |  " + f + " per unit\n" +
+                    "Rho (\u03C1): " + f + " per 1%% rate  |  " + f + " per unit\n\n" +
                     "Execution: %.3f ms (Local pricing-core)",
-                    res.getOptionType().name(),
-                    res.getOptionPrice(),
-                    res.getDelta(),
-                    res.getGamma(),
-                    res.getThetaAnnual(),
-                    res.getThetaDaily(),
-                    res.getVegaPerPercent(),
-                    res.getVegaPerUnit(),
-                    res.getRhoPerPercent(),
-                    res.getRhoPerUnit(),
-                    res.getExecutionTimeNanos() / 1_000_000.0
-            );
+                    res.getOptionType().name(), code, fairVal,
+                    res.getDelta(), res.getGamma(),
+                    res.getThetaAnnual(), res.getThetaDaily(),
+                    res.getVegaPerPercent(), res.getVegaPerUnit(),
+                    res.getRhoPerPercent(), res.getRhoPerUnit(),
+                    res.getExecutionTimeNanos() / 1_000_000.0);
             binding.tvGreeksOutput.setText(text);
-            binding.chartGreeks.setBarData(
-                    Arrays.asList("Delta", "Gamma", "Theta/d", "Vega1%", "Rho1%"),
-                    Arrays.asList(res.getDelta(), res.getGamma(), res.getThetaDaily(), res.getVegaPerPercent(), res.getRhoPerPercent())
-            );
+            if (lastInput != null) {
+                renderSensitivityCurve(lastInput, res.getOptionType());
+            }
         });
 
         viewModel.getGreeksError().observe(getViewLifecycleOwner(), err -> {
@@ -97,6 +107,25 @@ public class GreeksFragment extends Fragment {
         });
     }
 
+    private void renderSensitivityCurve(OptionInput base, OptionType type) {
+        GreeksEngine engine = new GreeksEngine();
+        List<Double> pts = new ArrayList<>();
+        double k = base.getStrikePrice();
+        for (int i = 0; i <= 24; i++) {
+            double spot = k * (0.6 + 0.8 * i / 24.0);
+            GreeksResult g = engine.calculate(new OptionInput(
+                    spot, k, base.getRiskFreeRate(), base.getVolatility(),
+                    base.getTimeToExpiration(), base.getDividendYield()), type);
+            switch (selectedMetric) {
+                case "GAMMA": pts.add(g.getGamma()); break;
+                case "VEGA": pts.add(g.getVegaPerPercent()); break;
+                case "THETA": pts.add(g.getThetaDaily()); break;
+                default: pts.add(g.getDelta()); break;
+            }
+        }
+        binding.chartGreeks.setLineData(pts, null);
+    }
+
     private void loadExample() {
         binding.etGreeksStock.setText("100");
         binding.etGreeksStrike.setText("100");
@@ -116,7 +145,8 @@ public class GreeksFragment extends Fragment {
             String div = binding.etGreeksDividend.getText() == null ? "" : binding.etGreeksDividend.getText().toString().trim();
             double q = div.isEmpty() ? 0.0 : Double.parseDouble(div) / 100.0;
 
-            OptionType type = binding.rbGreeksPut.isChecked() ? OptionType.PUT : OptionType.CALL;
+            OptionType type = binding.toggleGreeksType.getCheckedButtonId() == R.id.btnGreeksPut
+                    ? OptionType.PUT : OptionType.CALL;
             lastInput = new OptionInput(s, k, r, sigma, t, q);
             viewModel.calculateGreeks(lastInput, type);
         } catch (Exception e) {

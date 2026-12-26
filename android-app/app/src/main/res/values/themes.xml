@@ -1,19 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.PanamaMatrix" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:fontFamily">@font/inter</item>
         <item name="colorPrimary">@color/pm_primary</item>
         <item name="colorOnPrimary">@color/pm_on_primary</item>
+        <item name="colorPrimaryContainer">@color/pm_nav_selected</item>
+        <item name="colorOnPrimaryContainer">@color/pm_primary</item>
         <item name="colorSecondary">@color/pm_secondary</item>
+        <item name="colorOnSecondary">@color/pm_on_primary</item>
+        <item name="colorSecondaryContainer">@color/pm_nav_selected</item>
+        <item name="colorOnSecondaryContainer">@color/pm_primary</item>
+        <item name="colorTertiary">@color/pm_secondary</item>
+        <item name="colorError">@color/pm_error</item>
         <item name="android:colorBackground">@color/pm_background</item>
         <item name="colorSurface">@color/pm_surface</item>
+        <item name="colorSurfaceContainer">@color/pm_surface</item>
+        <item name="colorSurfaceVariant">@color/pm_surface_elevated</item>
         <item name="colorOnSurface">@color/pm_text_primary</item>
-        <item name="android:statusBarColor">@color/navy_deep</item>
-        <item name="android:navigationBarColor">@color/pm_surface</item>
+        <item name="colorOnSurfaceVariant">@color/pm_text_secondary</item>
+        <item name="colorOutline">@color/pm_divider</item>
+        <item name="colorControlHighlight">@color/pm_ripple</item>
+        <item name="colorControlActivated">@color/pm_primary</item>
+        <item name="chipStyle">@style/PanamaChip</item>
+        <item name="textInputStyle">@style/PanamaTextInput</item>
+        <item name="android:statusBarColor">@color/pm_status_bar</item>
+        <item name="android:navigationBarColor">@color/pm_nav_bar</item>
     </style>
 
-    <style name="Theme.PanamaMatrix.Splash" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="android:windowBackground">@color/navy_deep</item>
-        <item name="android:statusBarColor">@color/navy_deep</item>
-        <item name="android:navigationBarColor">@color/navy_deep</item>
+    <style name="Theme.PanamaMatrix.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/pm_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.PanamaMatrix</item>
     </style>
 </resources>

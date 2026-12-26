@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.gson.Gson;
+import com.panamamatrix.app.R;
 import com.panamamatrix.app.databinding.FragmentMonteCarloBinding;
 import com.panamamatrix.app.network.PanamaApiService;
 import com.panamamatrix.app.viewmodel.MainViewModel;
@@ -33,6 +34,7 @@ public class MonteCarloFragment extends Fragment {
     private MonteCarloResult lastLocalResult;
     private PanamaApiService.ServerMonteCarloResponse lastServerResult;
     private String lastMode = "LOCAL";
+    private boolean serverOnline = false;
 
     @Nullable
     @Override
@@ -53,12 +55,20 @@ public class MonteCarloFragment extends Fragment {
         binding.btnCancelMc.setOnClickListener(v -> viewModel.cancelMonteCarlo());
         binding.btnSaveMc.setOnClickListener(v -> saveLast());
 
+        viewModel.getBackendConnected().observe(getViewLifecycleOwner(), connected -> {
+            serverOnline = Boolean.TRUE.equals(connected);
+            binding.btnRunMcServer.setEnabled(serverOnline && !Boolean.TRUE.equals(viewModel.getMcRunning().getValue()));
+            binding.tvMcServerBanner.setText(serverOnline
+                    ? "Local Engine Ready • Off-Heap Server Connected"
+                    : "Local Engine Ready (Server offline — configure URL in Settings to enable off-heap)");
+        });
+
         viewModel.getMcRunning().observe(getViewLifecycleOwner(), running -> {
             boolean isRunning = Boolean.TRUE.equals(running);
             binding.pbMonteCarlo.setVisibility(isRunning ? View.VISIBLE : View.GONE);
             binding.btnCancelMc.setVisibility(isRunning ? View.VISIBLE : View.GONE);
             binding.btnRunMcLocal.setEnabled(!isRunning);
-            binding.btnRunMcServer.setEnabled(!isRunning);
+            binding.btnRunMcServer.setEnabled(!isRunning && serverOnline);
         });
 
         viewModel.getMcProgress().observe(getViewLifecycleOwner(), pct -> {
@@ -72,26 +82,25 @@ public class MonteCarloFragment extends Fragment {
             lastMode = "LOCAL";
             binding.cardMcResult.setVisibility(View.VISIBLE);
             int p = viewModel.getSettingsManager().getPrecisionDecimals();
+            String code = viewModel.getSettingsManager().getPreferredCurrency();
+            boolean indian = viewModel.getSettingsManager().isIndianGrouping();
             String f = "%." + p + "f";
             String status = res.isCancelled() ? "CANCELLED EARLY" : "COMPLETED";
             binding.tvMcResult.setText(String.format(Locale.US,
-                    "Status: %s (Local Android ART)\n" +
+                    "Status: %s (Local Android ART • %s)\n" +
                     "Option Type: %s\n" +
-                    "Estimated Price: $" + f + "\n" +
+                    "Estimated Price: %s\n" +
                     "Standard Error: \u00B1" + f + "\n" +
-                    "95%% Confidence Interval: [$" + f + ", $" + f + "]\n" +
+                    "95%% Confidence Interval: [%s, %s]\n" +
                     "Paths Completed: %,d  |  Seed: %d\n" +
                     "Execution Time: %.2f ms",
-                    status,
-                    res.getOptionType().name(),
-                    res.getEstimatedPrice(),
+                    status, code, res.getOptionType().name(),
+                    com.panamamatrix.app.util.CurrencyManager.formatAnalytical(res.getEstimatedPrice(), code, p, indian),
                     res.getStandardError(),
-                    res.getConfidenceIntervalLow(),
-                    res.getConfidenceIntervalHigh(),
-                    res.getCompletedPaths(),
-                    res.getSeed(),
-                    res.getExecutionTimeNanos() / 1_000_000.0
-            ));
+                    com.panamamatrix.app.util.CurrencyManager.formatAnalytical(res.getConfidenceIntervalLow(), code, p, indian),
+                    com.panamamatrix.app.util.CurrencyManager.formatAnalytical(res.getConfidenceIntervalHigh(), code, p, indian),
+                    res.getCompletedPaths(), res.getSeed(),
+                    res.getExecutionTimeNanos() / 1_000_000.0));
 
             List<Double> pts = new ArrayList<>();
             for (MonteCarloResult.ConvergencePoint cp : res.getConvergenceHistory()) {
@@ -122,17 +131,12 @@ public class MonteCarloFragment extends Fragment {
                     "95%% CI: [$" + f + ", $" + f + "]\n" +
                     "Paths: %,d  |  Off-Heap Allocated: %,d KB\n" +
                     "Server Compute: %.2f ms  |  Total Network RTT: %.2f ms",
-                    r.executionEngine,
-                    r.optionType.name(),
-                    r.estimatedPrice,
-                    r.standardError,
-                    r.confidenceIntervalLow,
-                    r.confidenceIntervalHigh,
-                    r.completedPaths,
-                    r.offHeapBytesAllocated / 1024L,
+                    r.executionEngine, r.optionType.name(),
+                    r.estimatedPrice, r.standardError,
+                    r.confidenceIntervalLow, r.confidenceIntervalHigh,
+                    r.completedPaths, r.offHeapBytesAllocated / 1024L,
                     r.executionTimeNanos / 1_000_000.0,
-                    outcome.totalRoundTripNanos / 1_000_000.0
-            ));
+                    outcome.totalRoundTripNanos / 1_000_000.0));
         });
 
         viewModel.getMcError().observe(getViewLifecycleOwner(), err -> {
@@ -175,21 +179,15 @@ public class MonteCarloFragment extends Fragment {
             String seedStr = binding.etMcSeed.getText() == null ? "" : binding.etMcSeed.getText().toString().trim();
             long seed = seedStr.isEmpty() ? System.currentTimeMillis() : Long.parseLong(seedStr);
 
-            OptionType type = binding.rbMcPut.isChecked() ? OptionType.PUT : OptionType.CALL;
+            OptionType type = binding.toggleMcType.getCheckedButtonId() == R.id.btnMcPut
+                    ? OptionType.PUT : OptionType.CALL;
             lastInput = new OptionInput(s, k, r, sigma, t, 0.0);
 
-            if (onServer) {
-                viewModel.runMonteCarloServer(lastInput, type, paths, seed);
-            } else {
-                viewModel.runMonteCarloLocal(lastInput, type, paths, seed);
-            }
+            if (onServer) viewModel.runMonteCarloServer(lastInput, type, paths, seed);
+            else viewModel.runMonteCarloLocal(lastInput, type, paths, seed);
         } catch (Exception e) {
             Toast.makeText(requireContext(), e.getMessage() != null ? e.getMessage() : "Invalid input", Toast.LENGTH_SHORT).show();
         }
-    }
-
-    private String etVolText(CharSequence cs) {
-        return cs == null ? "" : cs.toString();
     }
 
     private double parsePositive(CharSequence cs, String field) {
@@ -199,16 +197,13 @@ public class MonteCarloFragment extends Fragment {
     }
 
     private double parseFinite(CharSequence cs, String field) {
-        String s = requireText(cs, field);
-        double v = Double.parseDouble(s);
+        double v = Double.parseDouble(requireText(cs, field));
         if (!Double.isFinite(v)) throw new IllegalArgumentException(field + " must be finite");
         return v;
     }
 
     private String requireText(CharSequence cs, String field) {
-        if (cs == null || cs.toString().trim().isEmpty()) {
-            throw new IllegalArgumentException(field + " is required");
-        }
+        if (cs == null || cs.toString().trim().isEmpty()) throw new IllegalArgumentException(field + " is required");
         return cs.toString().trim();
     }
 
@@ -216,17 +211,13 @@ public class MonteCarloFragment extends Fragment {
         if (lastInput == null) return;
         if ("LOCAL".equals(lastMode) && lastLocalResult != null) {
             String summary = String.format(Locale.US, "MC %s (%,d paths) -> $%.4f",
-                    lastLocalResult.getOptionType().name(),
-                    lastLocalResult.getCompletedPaths(),
-                    lastLocalResult.getEstimatedPrice());
+                    lastLocalResult.getOptionType().name(), lastLocalResult.getCompletedPaths(), lastLocalResult.getEstimatedPrice());
             viewModel.saveCalculation("MONTE_CARLO", lastInput, lastLocalResult, summary,
                     lastLocalResult.getExecutionTimeNanos(), "LOCAL");
             Toast.makeText(requireContext(), "Saved Local Simulation", Toast.LENGTH_SHORT).show();
         } else if ("SERVER".equals(lastMode) && lastServerResult != null) {
             String summary = String.format(Locale.US, "MC Server %s (%,d paths) -> $%.4f",
-                    lastServerResult.optionType.name(),
-                    lastServerResult.completedPaths,
-                    lastServerResult.estimatedPrice);
+                    lastServerResult.optionType.name(), lastServerResult.completedPaths, lastServerResult.estimatedPrice);
             viewModel.saveCalculation("MONTE_CARLO", lastInput, lastServerResult, summary,
                     lastServerResult.executionTimeNanos, "SERVER");
             Toast.makeText(requireContext(), "Saved Server Simulation", Toast.LENGTH_SHORT).show();

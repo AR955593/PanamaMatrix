@@ -1,36 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand & Accents -->
-    <color name="navy_deep">#0A1128</color>
-    <color name="navy_surface">#111C38</color>
-    <color name="navy_elevated">#19274C</color>
-    <color name="electric_blue">#2979FF</color>
-    <color name="electric_blue_dark">#1565C0</color>
-    <color name="emerald_green">#00E676</color>
-    <color name="emerald_dark">#00B248</color>
-    <color name="crimson_red">#FF5252</color>
-    <color name="amber_warn">#FFB300</color>
+    <!-- V5.0 Dark Theme — Graphite & Copper -->
+    <color name="graphite_bg">#141414</color>
+    <color name="graphite_surface">#202020</color>
+    <color name="graphite_elevated">#292929</color>
+    <color name="copper_primary">#D99A6C</color>
+    <color name="steel_secondary">#A8B5C4</color>
+    <color name="graphite_text_primary">#F5F1EB</color>
+    <color name="graphite_text_muted">#A3A3A3</color>
+    <color name="graphite_border">#383838</color>
+    <color name="graphite_nav_selected">#30251F</color>
+    <color name="graphite_disabled">#303030</color>
+    <color name="graphite_success">#86B99A</color>
+    <color name="graphite_error">#E57373</color>
+    <color name="graphite_warning">#E5B76B</color>
 
-    <!-- Light Palette -->
-    <color name="light_bg">#F4F6FA</color>
-    <color name="light_surface">#FFFFFF</color>
-    <color name="light_text_primary">#0A1128</color>
-    <color name="light_text_secondary">#546E7A</color>
-    <color name="light_divider">#DDE3EC</color>
+    <!-- V5.0 Light Theme — Porcelain & Copper -->
+    <color name="porcelain_bg">#F7F6F3</color>
+    <color name="porcelain_surface">#FFFFFF</color>
+    <color name="porcelain_elevated">#EEECE8</color>
+    <color name="porcelain_primary">#995C36</color>
+    <color name="porcelain_secondary">#526170</color>
+    <color name="porcelain_text_primary">#191919</color>
+    <color name="porcelain_text_muted">#666666</color>
+    <color name="porcelain_border">#DCD9D4</color>
+    <color name="porcelain_selected">#F0E2D6</color>
+    <color name="porcelain_success">#287A50</color>
+    <color name="porcelain_error">#B42332</color>
+    <color name="porcelain_warning">#916017</color>
 
-    <!-- Dark Palette -->
-    <color name="dark_text_primary">#F0F4FF</color>
-    <color name="dark_text_secondary">#94A3B8</color>
-    <color name="dark_divider">#24345A</color>
-
-    <!-- Semantic Theme Tokens (overridden in values-night) -->
-    <color name="pm_background">@color/light_bg</color>
-    <color name="pm_surface">@color/light_surface</color>
-    <color name="pm_surface_elevated">#EEF2F8</color>
-    <color name="pm_primary">@color/electric_blue_dark</color>
-    <color name="pm_secondary">@color/emerald_dark</color>
-    <color name="pm_text_primary">@color/light_text_primary</color>
-    <color name="pm_text_secondary">@color/light_text_secondary</color>
-    <color name="pm_divider">@color/light_divider</color>
+    <!-- Semantic Tokens (Light default here; Dark overridden in values-night) -->
+    <color name="pm_background">@color/porcelain_bg</color>
+    <color name="pm_surface">@color/porcelain_surface</color>
+    <color name="pm_surface_elevated">@color/porcelain_elevated</color>
+    <color name="pm_primary">@color/porcelain_primary</color>
     <color name="pm_on_primary">#FFFFFF</color>
+    <color name="pm_secondary">@color/porcelain_secondary</color>
+    <color name="pm_success">@color/porcelain_success</color>
+    <color name="pm_warning">@color/porcelain_warning</color>
+    <color name="pm_error">@color/porcelain_error</color>
+    <color name="pm_disabled">@color/porcelain_elevated</color>
+    <color name="pm_text_primary">@color/porcelain_text_primary</color>
+    <color name="pm_text_secondary">@color/porcelain_text_muted</color>
+    <color name="pm_divider">@color/porcelain_border</color>
+    <color name="pm_input_bg">@color/porcelain_surface</color>
+    <color name="pm_nav_selected">@color/porcelain_selected</color>
+    <color name="pm_status_bar">@color/porcelain_bg</color>
+    <color name="pm_nav_bar">@color/porcelain_surface</color>
+    <color name="pm_ripple">#1F995C36</color>
+
+    <!-- Legacy aliases -->
+    <color name="navy_deep">@color/graphite_bg</color>
+    <color name="dark_text_primary">@color/graphite_text_primary</color>
+    <color name="emerald_green">@color/pm_success</color>
+    <color name="crimson_red">@color/pm_error</color>
+    <color name="amber_warn">@color/pm_warning</color>
 </resources>

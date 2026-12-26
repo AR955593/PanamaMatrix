@@ -1,129 +1,154 @@
-# PanamaMatrix – Off-Heap Quantitative Pricing Engine & Android FinTech App
+# PanamaMatrix — Off-Heap Quantitative Pricing Engine
 
-**PanamaMatrix** is a hybrid quantitative finance platform combining:
-1. **`pricing-core/`** — Pure Java 11+ quantitative option pricing library (Black-Scholes-Merton, Analytical Greeks, Geometric Brownian Motion Monte Carlo) shared identically between Android and the Spring Boot backend.
-2. **`backend/`** — Spring Boot 3.4 REST API server with desktop off-heap direct memory (`ByteBuffer.allocateDirect`) Monte Carlo simulation and runtime capability inspection.
-3. **`android-app/`** — Native Android application (Java, XML, Material Design 3, MVVM, Room Database, Retrofit, OkHttp) that performs essential financial calculations **100% offline** and optionally connects to the Spring Boot backend.
+**PanamaMatrix** is a high-performance quantitative finance platform combining a **JDK 25 Off-Heap Quantitative Pricing Engine** (Project Panama Foreign Function & Memory API, Java Vector API SIMD, Native C Interoperability, LMAX Disruptor, JMH Benchmarks, Generational ZGC), a **Spring Boot REST & Security Backend**, a **CLI Demonstration Suite**, and a **Native Android FinTech Application** (`versionName 1.0.0`, `versionCode 6`, Graphite & Copper + Porcelain & Copper Design System).
 
 ---
 
-## Architecture Overview
+## 1. Project Overview & Assessment Objectives
+
+PanamaMatrix is built to demonstrate low-latency, high-throughput quantitative option pricing on modern JVMs while providing an accessible mobile interface for pricing, sensitivity analysis, and HPC telemetry inspection:
+
+- **Off-Heap Foreign Memory Management (Project Panama FFM):** Contiguous native memory allocation outside the Java heap using `java.lang.foreign.Arena`, `MemorySegment`, and `ValueLayout`, including an explicit **2 GiB (`2147483648L` bytes)** allocation lifecycle test.
+- **SIMD Vectorized Pricing (`jdk.incubator.vector`):** 256-bit SIMD batch pricing and Greeks computation using `FloatVector.SPECIES_256` (8 `float` lanes per vector) with Structure-of-Arrays (SoA) memory layouts and scalar tail handling.
+- **Native C Interoperability:** Direct C library bindings via `Linker.nativeLinker()`, `SymbolLookup`, `FunctionDescriptor`, and `MethodHandle` (zero JNI boilerplate).
+- **Low-Latency Market Data Ingestion:** LMAX Disruptor ring-buffer pipeline for tick ingestion and pricing dispatch.
+- **JMH Benchmarking & Generational ZGC Analysis:** Reproducible 100,000-derivative portfolio benchmarks and G1GC vs Generational ZGC pause comparisons.
+- **Hybrid Mobile + Server Architecture:** Offline-capable Android calculators powered by `pricing-core`, paired with authenticated Spring Boot REST integration for remote HPC execution and user account management.
+
+---
+
+## 2. System Architecture
 
 ```text
 PanamaMatrix/
-├── pricing-core/               # Shared pure Java pricing & validation library
-│   └── src/main/java/com/panamamatrix/pricing/
-│       ├── engine/             # BlackScholesEngine, GreeksEngine, MonteCarloEngine
-│       ├── math/               # NormalDistribution (Cody rational erfc ~1e-15 accuracy)
-│       ├── model/              # OptionInput, BlackScholesResult, GreeksResult, MonteCarloResult
-│       └── validation/         # PricingValidator
-├── backend/                    # Spring Boot 3.4 REST API (Java 17)
-│   └── src/main/java/com/panamamatrix/backend/
-│       ├── controller/         # PricingController (/api/v1/...)
-│       ├── service/            # OffHeapMonteCarloService (ByteBuffer.allocateDirect)
-│       └── dto/                # Request/Response DTOs
-├── android-app/                # Native Android App (Min SDK 26, Target SDK 35, Compile SDK 36)
-│   └── app/src/main/java/com/panamamatrix/app/
-│       ├── database/           # Room Database (CalculationEntity, CalculationDao, PanamaDatabase)
-│       ├── network/            # Retrofit + OkHttp (ApiClient, PanamaApiService)
-│       ├── repository/         # PricingRepository
-│       ├── viewmodel/          # MainViewModel
-│       ├── ui/                 # SplashActivity, MainActivity, Dashboard, BlackScholes, Greeks,
-│       │                       # MonteCarlo, Performance, History, Settings, About
-│       └── util/               # RuntimeInspector, SimpleChartView, CsvExporter, SettingsManager
-└── .github/workflows/
-    └── android-build.yml       # Automated CI build & APK artifact upload
+├── pricing-core/       # Pure Java Black-Scholes, Greeks, Monte Carlo (Android-compatible)
+├── hpc-engine/         # JDK 25 Panama FFM off-heap memory & FloatVector.SPECIES_256 SIMD engine
+├── native-interop/     # Project Panama FFM bindings to native C math kernels
+├── native/             # C source (panamamatrix_math.c / .h, CMakeLists.txt)
+├── market-data/        # LMAX Disruptor market tick ring-buffer pipeline
+├── benchmarks/         # OpenJDK JMH microbenchmark suite
+├── cli/                # Command-line runner for HPC demos, 2 GiB audit, and benchmarks
+├── backend/            # Spring Boot 3 REST API, Spring Security (JWT + BCrypt), JPA/H2, HPC endpoints
+├── android-app/        # Native Android app (Java, XML, Material Components, MVVM, Room, Retrofit)
+├── reports/            # Measured JMH benchmark results & GC analysis reports
+├── docs/               # Architecture, API, and assessment gap analysis docs
+├── scripts/            # Helper build/benchmark/GC scripts
+└── .github/workflows/  # GitHub Actions CI for Android APK & Java builds
 ```
-
-### Android ART vs Desktop JVM (Why Fallback Is Used)
-- **Java Vector API (`jdk.incubator.vector`)** and **Project Panama FFM (`java.lang.foreign.Arena`)** are desktop HotSpot JVM features and are **not present in Android ART**.
-- On Android, `RuntimeInspector` honestly detects and reports this as **Unsupported**, and all local pricing runs safely on the verified scalar `pricing-core` Java engine.
-- On the Spring Boot backend, off-heap memory is executed using `java.nio.ByteBuffer.allocateDirect(...)` and runtime capability inspection reports JVM support.
 
 ---
 
-## REST API Documentation (`backend`)
+## 3. Technology Stack
 
-Start the backend:
-```bash
-cd backend
-./gradlew bootRun
-```
-Default port: `8080`.
+| Layer | Technologies |
+| :--- | :--- |
+| **Core Quant Engine** | Java (Android-compatible pure Java in `pricing-core`), IEEE 754 `double` precision |
+| **HPC & Native** | JDK 25, `java.lang.foreign` (Project Panama FFM), `jdk.incubator.vector` (`FloatVector.SPECIES_256`), Native C (`panamamatrix_math`), LMAX Disruptor, JMH, Generational ZGC (`-XX:+UseZGC`) |
+| **Backend** | Spring Boot, Spring Security, Spring Data JPA, BCrypt password hashing, JWT Access & Refresh Tokens, H2 (local dev/test) / Persistent DB |
+| **Android App** | Java, XML, Material Components, MVVM (`ViewModel` + `LiveData`), ViewBinding, Room Database (with migrations), Retrofit + OkHttp, Android Keystore-backed token storage, Inter & tabular numerals |
 
-| Method | Endpoint | Description |
+---
+
+## 4. Application Features (Android App v1.0.0)
+
+- **Design System:** Graphite & Copper (Dark default) and Porcelain & Copper (Light) themes, plus System theme mode, edge-to-edge `WindowInsetsCompat` support, and bundled Inter typography.
+- **Authentication & Guest Mode:** Welcome, Sign In, Create Account (with password strength indicator & preferred currency), Forgot Password flow, persistent JWT session restoration, and full offline Guest Mode.
+- **Black-Scholes Option Pricing:** Call & Put pricing, intrinsic/time value breakdown, dynamic currency symbols, theoretical price & expiration payoff charts, save & share support.
+- **Risk Greeks Workspace:** Call/Put segmented selector for Delta, Gamma, Vega, Theta (annual & daily conventions), and Rho with sensitivity charts.
+- **Monte Carlo Simulation:** Configurable simulation paths, optional reproducible random seed, background execution with cancellation, standard error, confidence interval, convergence chart, and Local vs Remote HPC Engine separation.
+- **HPC Control Center:** Displays actual measured JMH benchmarks, 2 GiB off-heap memory lifecycle evidence, 100,000-derivative portfolio analytics, native C interop status, LMAX Disruptor metrics, and GC analysis.
+- **Global Currency & Formatting:** Searchable ISO 4217 currency picker (`INR`, `USD`, `EUR`, `GBP`, `JPY`, `AED`, etc.), Indian lakh/crore number grouping option, configurable decimal precision, and immutable original currency metadata in Calculation History.
+- **Calculation History & Export:** Room Database persistence isolated by user/guest session, search, filter chips, date grouping, reuse inputs, and CSV export.
+
+---
+
+## 5. Actual Measured Benchmark Results
+
+Measured on the 100,000-derivative portfolio (documented in `reports/performance-report.md` and `reports/gc-analysis.md`):
+
+### JMH Throughput / Latency (100,000 Derivatives)
+
+| Benchmark | Measured Time | Speedup vs Scalar Heap |
 | :--- | :--- | :--- |
-| `GET` | `/api/v1/system/health` | Server health status |
-| `GET` | `/api/v1/system/capabilities` | JVM version, cores, off-heap/Vector/FFM support |
-| `POST` | `/api/v1/pricing/black-scholes` | Black-Scholes Call/Put pricing & parity |
-| `POST` | `/api/v1/pricing/greeks` | Analytical Delta, Gamma, Theta, Vega, Rho |
-| `POST` | `/api/v1/pricing/monte-carlo` | Monte Carlo simulation (`useOffHeapBuffer: true`) |
+| `scalarHeapBlackScholes` | `7.444 ms/op` | `1.00x` (baseline) |
+| `vectorHeapBlackScholes256` (`FloatVector.SPECIES_256`) | `1.111 ms/op` | **`6.70x`** |
+| `vectorOffHeapBlackScholes256` | `1.837 ms/op` | `4.05x` |
+| `scalarHeapGreeks` | `9.492 ms/op` | `1.00x` (baseline) |
+| `vectorHeapGreeks256` (`FloatVector.SPECIES_256`) | `1.378 ms/op` | **`6.89x`** |
+| `vectorMonteCarlo256` | `0.108 ms/op` | — |
 
-### Android Networking Guide
-- **Android Emulator:** Use `http://10.0.2.2:8080/` (maps to host machine `localhost:8080`).
-- **Physical Android Phone:** Connect phone and PC to the same Wi-Fi, find PC IP (`ipconfig` / `ifconfig`), and configure `http://<PC_IP>:8080/` in **Settings**. For production, always use **HTTPS**.
+### GC & Off-Heap Verification
+
+- **Generational ZGC vs G1GC:**
+  - **G1GC:** `389 ms` total run, `2` pauses (`5 ms` total pause time).
+  - **Generational ZGC:** `539 ms` total run, `10` major pauses (`0 ms` total pause time).
+- **2 GiB Off-Heap Allocation (`2147483648L` bytes):** Verified via opt-in test flag `-Dpanama.run2gTest=true` using deterministic `Arena.close()` lifecycle management.
 
 ---
 
-## Build, Test & APK Instructions
+## 6. Build & Run Instructions
 
-### 1. Run Pricing Core & Backend Tests
+### Prerequisites
+
+- **JDK 25** (for `hpc-engine`, `native-interop`, `market-data`, `benchmarks`, `cli`, `backend`)
+- **JDK 17** & **Android SDK (API 35)** (for `android-app`)
+- **Gradle Wrapper** (included in both root and `android-app/`)
+
+### A. Build & Test Desktop / HPC / Backend Modules
+
 ```bash
-cd backend
-./gradlew :pricing-core:test test
+./gradlew :pricing-core:test :hpc-engine:test :native-interop:test :market-data:test :backend:test
 ```
 
-### 2. Build Android Debug APK & Run Tests/Lint
-**Windows:**
-```powershell
-cd android-app
-.\gradlew.bat :pricing-core:test testDebugUnitTest lintDebug assembleDebug
+Run the opt-in 2 GiB Panama off-heap allocation test (requires sufficient physical RAM):
+
+```bash
+./gradlew :hpc-engine:test -Dpanama.run2gTest=true
 ```
-**Linux/macOS:**
+
+### B. Start the Spring Boot Backend
+
+Build the executable JAR or run directly with Gradle:
+
+```bash
+./gradlew :backend:bootRun
+```
+
+Or run the packaged JAR (with JDK 25):
+
+```bash
+java --enable-native-access=ALL-UNNAMED --add-modules=jdk.incubator.vector -jar panamamatrix-backend.jar
+```
+
+Default server port: `8080` (`http://0.0.0.0:8080`).
+
+### C. Login, Registration & Physical Phone Connectivity
+
+1. Ensure the Spring Boot backend is running on your PC or remote server.
+2. In the Android app, open **Settings → Backend Connection**:
+   - **Android Emulator:** `http://10.0.2.2:8080/`
+   - **Physical Android Phone (same Wi-Fi):** `http://<YOUR_PC_LAN_IP>:8080/` (ensure Windows Firewall allows TCP port `8080`)
+   - **Production:** Use a publicly reachable `https://` URL.
+3. Tap **Test Connection**, then use **Create Account** or **Sign In** from the Welcome/Profile screen.
+4. For offline usage without a backend, choose **Continue as Guest** — all `pricing-core` calculators (Black-Scholes, Greeks, local Monte Carlo) and Calculation History work completely offline.
+
+### D. Build & Install the Android APK
+
 ```bash
 cd android-app
-./gradlew :pricing-core:test testDebugUnitTest lintDebug assembleDebug
+./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
-Generated Debug APK path:
+
+Output APK:
 `android-app/app/build/outputs/apk/debug/app-debug.apk`
 
-### 3. Install on Android Device via ADB
-```bash
-adb install -r android-app/app/build/outputs/apk/debug/app-debug.apk
-```
+Install on a connected phone via ADB or transfer the APK from GitHub Releases directly to your Android smartphone (Android 8.0 / API 26+).
 
 ---
 
-## Signed Release APK & Google Play AAB Instructions
+## 7. Known Limitations
 
-1. **Generate a private keystore (keep it secret, NEVER commit to Git):**
-   ```bash
-   keytool -genkey -v -keystore panamamatrix-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias panamamatrix
-   ```
-2. **Create `android-app/keystore.properties` (gitignored):**
-   ```properties
-   storeFile=C:/path/to/panamamatrix-release.jks
-   storePassword=YOUR_STORE_PASSWORD
-   keyAlias=panamamatrix
-   keyPassword=YOUR_KEY_PASSWORD
-   ```
-3. **Build Signed Release APK or Play Store AAB:**
-   ```bash
-   cd android-app
-   ./gradlew assembleRelease
-   ./gradlew bundleRelease
-   ```
-   Or in Android Studio: **Build > Generate Signed Bundle / APK**.
-
----
-
-## Downloading APK from GitHub Actions
-1. Open the repository on GitHub and go to the **Actions** tab.
-2. Click the latest **PanamaMatrix CI & Android APK Build** workflow run.
-3. Scroll down to **Artifacts** and download **`panamamatrix-debug-apk`**.
-4. Extract the `.zip` file and install `app-debug.apk` on your Android phone.
-
----
-
-## Disclaimer
-PanamaMatrix is intended strictly for quantitative finance analysis, benchmarking, and educational purposes. It does not provide financial advice or guaranteed market predictions.
+- **Android ART Runtime:** Android's ART VM does not support desktop `java.lang.foreign` (Project Panama FFM) or `jdk.incubator.vector`. On-device Android calculations safely execute on `pricing-core` pure Java, while Project Panama / SIMD HPC workloads run on the JDK 25 backend / CLI.
+- **Physical Device Testing:** Automated unit tests, lint checks, and live backend E2E API tests were executed; physical smartphone UI testing is performed manually by installing the generated debug APK.
+- **Password Reset Email Delivery:** Backend reset tokens are generated securely, but outbound SMTP email delivery requires configuring valid SMTP credentials in environment variables.
+- **Educational Disclaimer:** PanamaMatrix is intended for quantitative analysis, software engineering demonstration, and educational purposes only—not financial advice.

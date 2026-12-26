@@ -1,0 +1,31 @@
+plugins {
+    id 'java-library'
+}
+
+if (System.getenv("CI") == null) {
+    layout.buildDirectory.set(file("${System.getProperty('java.io.tmpdir')}/panamamatrix-hpc-engine-build"))
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    sourceCompatibility = JavaVersion.VERSION_24
+    targetCompatibility = JavaVersion.VERSION_24
+}
+
+dependencies {
+    api project(':pricing-core')
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ['--add-modules', 'jdk.incubator.vector']
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+    jvmArgs '--add-modules', 'jdk.incubator.vector', '--enable-native-access=ALL-UNNAMED'
+    systemProperty 'panama.run2gTest', System.getProperty('panama.run2gTest', 'false')
+}

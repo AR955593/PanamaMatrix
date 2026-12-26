@@ -1,0 +1,23 @@
+server:
+  address: 0.0.0.0
+  port: ${PORT:8080}
+
+spring:
+  datasource:
+    url: ${PANAMA_DB_URL:jdbc:h2:file:./data/panamadb;DB_CLOSE_ON_EXIT=FALSE}
+    driver-class-name: org.h2.Driver
+    username: ${PANAMA_DB_USER:sa}
+    password: ${PANAMA_DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+panama:
+  security:
+    jwt-secret: ${PANAMA_JWT_SECRET:}
+    access-token-expiration-ms: 900000
+    refresh-token-expiration-ms: 604800000
+    reset-token-expiration-ms: 900000
+  mail:
+    configured: ${PANAMA_MAIL_CONFIGURED:false}

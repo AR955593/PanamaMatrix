@@ -22,7 +22,9 @@ import com.panamamatrix.app.databinding.FragmentHistoryBinding;
 import com.panamamatrix.app.util.CsvExporter;
 import com.panamamatrix.app.viewmodel.MainViewModel;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -57,6 +59,11 @@ public class HistoryFragment extends Fragment {
             public void onDelete(CalculationEntity entity) {
                 viewModel.deleteHistoryItem(entity.id);
             }
+
+            @Override
+            public void onViewDetails(CalculationEntity entity) {
+                showDetailsDialog(entity);
+            }
         });
 
         binding.rvHistory.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -77,15 +84,10 @@ public class HistoryFragment extends Fragment {
         });
 
         binding.chipGroupFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty() || checkedIds.contains(R.id.chipAll)) {
-                selectedType = "ALL";
-            } else if (checkedIds.contains(R.id.chipBs)) {
-                selectedType = "BLACK_SCHOLES";
-            } else if (checkedIds.contains(R.id.chipGreeks)) {
-                selectedType = "GREEKS";
-            } else if (checkedIds.contains(R.id.chipMc)) {
-                selectedType = "MONTE_CARLO";
-            }
+            if (checkedIds.isEmpty() || checkedIds.contains(R.id.chipAll)) selectedType = "ALL";
+            else if (checkedIds.contains(R.id.chipBs)) selectedType = "BLACK_SCHOLES";
+            else if (checkedIds.contains(R.id.chipGreeks)) selectedType = "GREEKS";
+            else if (checkedIds.contains(R.id.chipMc)) selectedType = "MONTE_CARLO";
             applyFilter();
         });
 
@@ -110,19 +112,49 @@ public class HistoryFragment extends Fragment {
         });
     }
 
+    private void showDetailsDialog(CalculationEntity e) {
+        String ts = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date(e.timestampEpochMs));
+        String msg = String.format(Locale.US,
+                "Type: %s (%s)\nTime: %s\nExecution: %.3f ms\n\nSummary:\n%s\n\nInputs:\n%s\n\nOutputs:\n%s",
+                e.calculationType, e.executionMode, ts, e.executionTimeNanos / 1_000_000.0,
+                e.summaryText, e.inputsJson, e.outputsJson);
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Calculation Details")
+                .setMessage(msg)
+                .setPositiveButton("Reuse Inputs", (d, w) -> viewModel.requestReuse(e))
+                .setNeutralButton("Share", (d, w) -> {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_TEXT, msg);
+                    startActivity(Intent.createChooser(i, "Share Calculation"));
+                })
+                .setNegativeButton("Close", null)
+                .show();
+    }
+
     private void applyFilter() {
         List<CalculationEntity> filtered = new ArrayList<>();
         for (CalculationEntity e : allItems) {
             boolean typeMatch = "ALL".equals(selectedType) || selectedType.equals(e.calculationType);
             boolean textMatch = searchQuery.isEmpty()
                     || e.summaryText.toLowerCase(Locale.US).contains(searchQuery)
-                    || e.calculationType.toLowerCase(Locale.US).contains(searchQuery);
-            if (typeMatch && textMatch) {
-                filtered.add(e);
-            }
+                    || e.calculationType.toLowerCase(Locale.US).contains(searchQuery)
+                    || e.currencyCode.toLowerCase(Locale.US).contains(searchQuery);
+            if (typeMatch && textMatch) filtered.add(e);
         }
         adapter.submitList(filtered);
-        binding.tvEmptyHistory.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
+        boolean hasAny = !allItems.isEmpty();
+        binding.btnExportCsv.setEnabled(hasAny);
+        binding.btnClearHistory.setEnabled(hasAny);
+        if (filtered.isEmpty()) {
+            binding.tvEmptyHistory.setVisibility(View.VISIBLE);
+            binding.tvEmptyHistory.setText(hasAny
+                    ? "No matching calculations.\nTry clearing your search or filter."
+                    : "No calculations yet.\nRun a pricing or risk analysis to get started.");
+        } else {
+            binding.tvEmptyHistory.setVisibility(View.GONE);
+        }
     }
 
     @Override

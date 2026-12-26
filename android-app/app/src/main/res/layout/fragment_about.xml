@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/pm_background">
@@ -8,47 +8,146 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingHorizontal="@dimen/screen_padding_h"
+        android:paddingVertical="@dimen/space_md">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="About PanamaMatrix"
-            android:textColor="@color/pm_text_primary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvAboutVersion"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/pm_secondary"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/tvAboutBody"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textColor="@color/pm_text_primary"
-            android:textSize="14sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/pm_logo" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_md_sm"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/PanamaPageHeader"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="PanamaMatrix" />
+
+                <TextView
+                    style="@style/PanamaSubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Off-Heap Quantitative Pricing Engine" />
+
+                <TextView
+                    android:id="@+id/tvAboutVersion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/pm_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            style="@style/PanamaBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:text="A Java-based quantitative finance platform for option pricing, portfolio risk analysis, and high-performance financial computing." />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/PanamaCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_md">
+
+                <TextView
+                    style="@style/PanamaCardTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Pricing Models" />
+
+                <TextView
+                    style="@style/PanamaBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="• Black-Scholes-Merton Call &amp; Put (with dividend yield)\n• Analytical Greeks (Delta, Gamma, Theta, Vega, Rho)\n• Stochastic GBM Monte Carlo with 95% confidence interval"
+                    android:textColor="@color/pm_text_secondary" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/PanamaCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md_sm">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_md">
+
+                <TextView
+                    style="@style/PanamaCardTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="High-Performance Engine" />
+
+                <TextView
+                    style="@style/PanamaBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="Android executes verified scalar calculations offline via pricing-core. When connected, the desktop Spring Boot HPC engine accelerates batch workloads using Project Panama MemorySegment &amp; Arena, FloatVector.SPECIES_256 SIMD, LMAX Disruptor, and Generational ZGC."
+                    android:textColor="@color/pm_text_secondary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnToggleTechDetails"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="Show Technology Stack"
+                    android:textColor="@color/pm_primary" />
+
+                <TextView
+                    android:id="@+id/tvAboutTechStack"
+                    style="@style/PanamaSubtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="• Mobile: Java 17, AndroidX, Material 3, Room, Retrofit, OkHttp, EncryptedSharedPreferences\n• Desktop HPC: JDK 25, java.lang.foreign (Arena/Linker), jdk.incubator.vector, LMAX Disruptor 4.0, JMH 1.37\n• Backend: Spring Boot 3.4, Spring Security (BCrypt + JWT), JPA/H2"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnOpenGithub"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/PanamaOutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Open GitHub Repository" />
+            android:layout_marginTop="@dimen/space_md"
+            android:text="View GitHub Repository" />
 
         <TextView
+            style="@style/PanamaSubtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/about_disclaimer"
-            android:textColor="@color/pm_text_secondary"
-            android:textSize="12sp" />
+            android:layout_marginTop="@dimen/space_md"
+            android:text="@string/about_disclaimer" />
 
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>
