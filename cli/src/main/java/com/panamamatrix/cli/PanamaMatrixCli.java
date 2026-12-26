@@ -19,6 +19,7 @@ import com.panamamatrix.pricing.engine.GreeksEngine;
 import com.panamamatrix.pricing.engine.MonteCarloEngine;
 import com.panamamatrix.pricing.model.OptionInput;
 import com.panamamatrix.pricing.model.OptionType;
+import com.panamamatrix.pricing.validation.PricingValidator;
 
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
@@ -38,25 +39,34 @@ public final class PanamaMatrixCli {
         }
 
         String cmd = args[0].toLowerCase(Locale.ROOT);
-        switch (cmd) {
-            case "info" -> cmdInfo();
-            case "price" -> cmdPrice();
-            case "greeks" -> cmdGreeks();
-            case "monte-carlo" -> cmdMonteCarlo();
-            case "portfolio" -> cmdPortfolio(parseIntFlag(args, "--size", 100_000));
-            case "benchmark" -> cmdBenchmark(parseIntFlag(args, "--size", 100_000));
-            case "memory-test" -> cmdMemoryTest(parseSizeFlag(args, "--size", "64M"));
-            case "vector-test" -> cmdVectorTest();
-            case "native-test" -> cmdNativeTest();
-            case "market-stream" -> cmdMarketStream(parseIntFlag(args, "--events", 1_000_000));
-            case "gc-test" -> cmdGcTest();
-            case "report" -> cmdReport();
-            case "demo" -> cmdDemo();
-            default -> {
-                System.err.println("Unknown command: " + cmd);
-                printHelp();
-                System.exit(1);
+        try {
+            switch (cmd) {
+                case "info" -> cmdInfo();
+                case "price" -> cmdPrice(parseOptionInput(args));
+                case "greeks" -> cmdGreeks(parseOptionInput(args), parseOptionType(args, OptionType.CALL));
+                case "monte-carlo" -> cmdMonteCarlo(
+                        parseOptionInput(args),
+                        parseOptionType(args, OptionType.CALL),
+                        parseIntFlag(args, "--paths", 100_000),
+                        parseLongFlag(args, "--seed", 42L));
+                case "portfolio" -> cmdPortfolio(parseIntFlag(args, "--size", 100_000));
+                case "benchmark" -> cmdBenchmark(parseIntFlag(args, "--size", 100_000));
+                case "memory-test" -> cmdMemoryTest(parseSizeFlag(args, "--size", "64M"));
+                case "vector-test" -> cmdVectorTest();
+                case "native-test" -> cmdNativeTest();
+                case "market-stream" -> cmdMarketStream(parseIntFlag(args, "--events", 1_000_000));
+                case "gc-test" -> cmdGcTest();
+                case "report" -> cmdReport();
+                case "demo" -> cmdDemo();
+                default -> {
+                    System.err.println("Unknown command: " + cmd);
+                    printHelp();
+                    System.exit(1);
+                }
             }
+        } catch (IllegalArgumentException ex) {
+            System.err.println("Invalid input: " + ex.getMessage());
+            System.exit(1);
         }
     }
 
@@ -78,25 +88,32 @@ public final class PanamaMatrixCli {
         System.out.println();
     }
 
-    private static void cmdPrice() {
-        OptionInput in = new OptionInput(100, 100, 0.05, 0.20, 1.0, 0.0);
+    private static void cmdPrice(OptionInput in) {
+        PricingValidator.validateOptionInput(in);
         var res = new BlackScholesEngine().price(in);
-        System.out.printf(Locale.US, "Black-Scholes (S=100, K=100, r=5%%, vol=20%%, T=1y): Call=$%.4f, Put=$%.4f (%.3f ms)%n",
+        System.out.printf(Locale.US,
+                "Black-Scholes (S=%.2f, K=%.2f, r=%.2f%%, vol=%.2f%%, T=%.2fy, q=%.2f%%): Call=$%.4f, Put=$%.4f (%.3f ms)%n",
+                in.getStockPrice(), in.getStrikePrice(), in.getRiskFreeRate() * 100.0,
+                in.getVolatility() * 100.0, in.getTimeToExpiration(), in.getDividendYield() * 100.0,
                 res.getCallPrice(), res.getPutPrice(), res.getExecutionTimeNanos() / 1e6);
     }
 
-    private static void cmdGreeks() {
-        OptionInput in = new OptionInput(100, 100, 0.05, 0.20, 1.0, 0.0);
-        var g = new GreeksEngine().calculate(in, OptionType.CALL);
-        System.out.printf(Locale.US, "Call Greeks: Delta=%.4f, Gamma=%.4f, Theta/d=%.4f, Vega1%%=%.4f, Rho1%%=%.4f%n",
+    private static void cmdGreeks(OptionInput in, OptionType optionType) {
+        PricingValidator.validateOptionInput(in);
+        var g = new GreeksEngine().calculate(in, optionType);
+        System.out.printf(Locale.US,
+                "%s Greeks (S=%.2f, K=%.2f, r=%.2f%%, vol=%.2f%%, T=%.2fy, q=%.2f%%): Delta=%.4f, Gamma=%.4f, Theta/d=%.4f, Vega1%%=%.4f, Rho1%%=%.4f%n",
+                optionType, in.getStockPrice(), in.getStrikePrice(), in.getRiskFreeRate() * 100.0,
+                in.getVolatility() * 100.0, in.getTimeToExpiration(), in.getDividendYield() * 100.0,
                 g.getDelta(), g.getGamma(), g.getThetaDaily(), g.getVegaPerPercent(), g.getRhoPerPercent());
     }
 
-    private static void cmdMonteCarlo() {
-        OptionInput in = new OptionInput(100, 100, 0.05, 0.20, 1.0, 0.0);
-        var mc = new MonteCarloEngine().simulate(in, OptionType.CALL, 100_000, 42L);
-        System.out.printf(Locale.US, "Monte Carlo (100k paths, seed=42): Price=$%.4f +/- %.4f (%.2f ms)%n",
-                mc.getEstimatedPrice(), mc.getStandardError(), mc.getExecutionTimeNanos() / 1e6);
+    private static void cmdMonteCarlo(OptionInput in, OptionType optionType, int paths, long seed) {
+        PricingValidator.validateMonteCarloParams(in, optionType, paths);
+        var mc = new MonteCarloEngine().simulate(in, optionType, paths, seed);
+        System.out.printf(Locale.US,
+                "Monte Carlo (%s, %,d paths, seed=%d): Price=$%.4f +/- %.4f (%.2f ms)%n",
+                optionType, paths, seed, mc.getEstimatedPrice(), mc.getStandardError(), mc.getExecutionTimeNanos() / 1e6);
     }
 
     private static void cmdPortfolio(int size) {
@@ -204,11 +221,12 @@ public final class PanamaMatrixCli {
     }
 
     private static void cmdDemo() {
+        OptionInput sample = new OptionInput(100.0, 100.0, 0.05, 0.20, 1.0, 0.0);
         cmdInfo();
         System.out.println();
-        cmdPrice();
-        cmdGreeks();
-        cmdMonteCarlo();
+        cmdPrice(sample);
+        cmdGreeks(sample, OptionType.CALL);
+        cmdMonteCarlo(sample, OptionType.CALL, 100_000, 42L);
         System.out.println();
         cmdMemoryTest(OffHeapMemoryManager.SIZE_16_MB);
         System.out.println();
@@ -217,26 +235,104 @@ public final class PanamaMatrixCli {
         cmdMarketStream(100_000);
     }
 
-    private static int parseIntFlag(String[] args, String flag, int def) {
-        for (int i = 0; i < args.length - 1; i++) {
-            if (flag.equals(args[i])) return Integer.parseInt(args[i + 1]);
+    private static OptionInput parseOptionInput(String[] args) {
+        double spot = parseDoubleFlag(args, "--spot", 100.0);
+        double strike = parseDoubleFlag(args, "--strike", 100.0);
+        double rate = parseDoubleFlag(args, "--rate", 0.05);
+        double vol = parseDoubleFlag(args, "--vol", 0.20);
+        double time = parseDoubleFlag(args, "--time", 1.0);
+        double dividend = parseDoubleFlag(args, "--dividend", 0.0);
+        OptionInput input = new OptionInput(spot, strike, rate, vol, time, dividend);
+        PricingValidator.validateOptionInput(input);
+        return input;
+    }
+
+    private static OptionType parseOptionType(String[] args, OptionType def) {
+        String raw = findFlagValue(args, "--type");
+        if (raw == null) {
+            return def;
         }
-        return def;
+        String normalized = raw.trim().toUpperCase(Locale.ROOT);
+        try {
+            return OptionType.valueOf(normalized);
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("Option type (--type) must be CALL or PUT, got: " + raw);
+        }
+    }
+
+    private static String findFlagValue(String[] args, String flag) {
+        for (int i = 0; i < args.length; i++) {
+            if (flag.equals(args[i])) {
+                if (i + 1 >= args.length) {
+                    throw new IllegalArgumentException("Missing value for flag " + flag);
+                }
+                return args[i + 1];
+            }
+        }
+        return null;
+    }
+
+    private static double parseDoubleFlag(String[] args, String flag, double def) {
+        String raw = findFlagValue(args, flag);
+        if (raw == null) {
+            return def;
+        }
+        try {
+            return Double.parseDouble(raw);
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Flag " + flag + " must be a valid number, got: " + raw);
+        }
+    }
+
+    private static long parseLongFlag(String[] args, String flag, long def) {
+        String raw = findFlagValue(args, flag);
+        if (raw == null) {
+            return def;
+        }
+        try {
+            return Long.parseLong(raw);
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Flag " + flag + " must be a valid integer, got: " + raw);
+        }
+    }
+
+    private static int parseIntFlag(String[] args, String flag, int def) {
+        String raw = findFlagValue(args, flag);
+        if (raw == null) {
+            return def;
+        }
+        try {
+            return Integer.parseInt(raw);
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Flag " + flag + " must be a valid integer, got: " + raw);
+        }
     }
 
     private static long parseSizeFlag(String[] args, String flag, String def) {
-        String val = def;
-        for (int i = 0; i < args.length - 1; i++) {
-            if (flag.equals(args[i])) val = args[i + 1];
+        String raw = findFlagValue(args, flag);
+        String val = (raw == null ? def : raw).trim().toUpperCase(Locale.ROOT);
+        try {
+            long bytes;
+            if (val.endsWith("G")) {
+                bytes = Long.parseLong(val.substring(0, val.length() - 1)) * 1024L * 1024L * 1024L;
+            } else if (val.endsWith("M")) {
+                bytes = Long.parseLong(val.substring(0, val.length() - 1)) * 1024L * 1024L;
+            } else {
+                bytes = Long.parseLong(val);
+            }
+            if (bytes <= 0) {
+                throw new IllegalArgumentException("Flag " + flag + " must be positive, got: " + val);
+            }
+            return bytes;
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Flag " + flag + " must be a byte count or end with M/G, got: " + val);
         }
-        val = val.trim().toUpperCase(Locale.ROOT);
-        if (val.endsWith("G")) return Long.parseLong(val.substring(0, val.length() - 1)) * 1024L * 1024L * 1024L;
-        if (val.endsWith("M")) return Long.parseLong(val.substring(0, val.length() - 1)) * 1024L * 1024L;
-        return Long.parseLong(val);
     }
 
     private static void printHelp() {
         System.out.println("PanamaMatrix V3.0 CLI");
         System.out.println("Commands: info | price | greeks | monte-carlo | portfolio --size N | benchmark --size N | memory-test --size 16M..2G | vector-test | native-test | market-stream --events N | gc-test | report | demo");
+        System.out.println("Option flags (for price, greeks, monte-carlo): --spot S --strike K --rate r --vol sigma --time T --dividend q");
+        System.out.println("Additional flags: --type CALL|PUT (greeks, monte-carlo) | --paths N --seed L (monte-carlo)");
     }
 }
