@@ -11,17 +11,17 @@
         android:id="@+id/appBarContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/navy_deep"
+        android:background="@color/pm_status_bar"
         android:orientation="vertical">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/topAppBar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/navy_deep"
+            android:background="@color/pm_status_bar"
             app:menu="@menu/top_app_bar_menu"
             app:title="@string/app_name"
-            app:titleTextColor="@color/dark_text_primary" />
+            app:titleTextColor="@color/pm_text_primary" />
     </LinearLayout>
 
     <FrameLayout
@@ -35,6 +35,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/pm_surface"
+        app:itemActiveIndicatorStyle="@style/PanamaBottomNavIndicator"
         app:itemIconTint="@color/pm_primary"
         app:itemTextColor="@color/pm_text_primary"
         app:labelVisibilityMode="labeled"

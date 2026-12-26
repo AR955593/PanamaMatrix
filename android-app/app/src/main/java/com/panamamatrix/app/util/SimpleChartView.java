@@ -2,20 +2,22 @@ package com.panamamatrix.app.util;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.util.AttributeSet;
 import android.view.View;
 
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+
+import com.panamamatrix.app.R;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Lightweight FinTech chart view supporting single/multi-series line charts and bar charts.
+ * Lightweight FinTech chart view using centralized Graphite & Copper theme tokens.
  */
 public class SimpleChartView extends View {
 
@@ -38,37 +40,45 @@ public class SimpleChartView extends View {
     private final Paint barNegativePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-    public SimpleChartView(Context context) { super(context); init(); }
-    public SimpleChartView(Context context, @Nullable AttributeSet attrs) { super(context, attrs); init(); }
-    public SimpleChartView(Context context, @Nullable AttributeSet attrs, int defStyleAttr) { super(context, attrs, defStyleAttr); init(); }
+    public SimpleChartView(Context context) { super(context); init(context); }
+    public SimpleChartView(Context context, @Nullable AttributeSet attrs) { super(context, attrs); init(context); }
+    public SimpleChartView(Context context, @Nullable AttributeSet attrs, int defStyleAttr) { super(context, attrs, defStyleAttr); init(context); }
 
-    private void init() {
-        axisPaint.setColor(Color.parseColor("#64748B"));
+    private void init(Context context) {
+        int primary = ContextCompat.getColor(context, R.color.pm_primary);
+        int secondary = ContextCompat.getColor(context, R.color.pm_secondary);
+        int success = ContextCompat.getColor(context, R.color.pm_success);
+        int error = ContextCompat.getColor(context, R.color.pm_error);
+        int divider = ContextCompat.getColor(context, R.color.pm_divider);
+        int muted = ContextCompat.getColor(context, R.color.pm_text_secondary);
+
+        axisPaint.setColor(divider);
         axisPaint.setStrokeWidth(2f);
 
-        gridPaint.setColor(Color.parseColor("#3364748B"));
+        gridPaint.setColor(divider);
+        gridPaint.setAlpha(90);
         gridPaint.setStrokeWidth(1.5f);
 
-        linePaint.setColor(Color.parseColor("#3B82F6"));
+        linePaint.setColor(primary);
         linePaint.setStrokeWidth(5f);
         linePaint.setStyle(Paint.Style.STROKE);
         linePaint.setStrokeCap(Paint.Cap.ROUND);
         linePaint.setStrokeJoin(Paint.Join.ROUND);
 
-        line2Paint.setColor(Color.parseColor("#10B981"));
+        line2Paint.setColor(secondary);
         line2Paint.setStrokeWidth(5f);
         line2Paint.setStyle(Paint.Style.STROKE);
         line2Paint.setStrokeCap(Paint.Cap.ROUND);
         line2Paint.setStrokeJoin(Paint.Join.ROUND);
 
-        refPaint.setColor(Color.parseColor("#10B981"));
+        refPaint.setColor(success);
         refPaint.setStrokeWidth(3f);
         refPaint.setStyle(Paint.Style.STROKE);
 
-        barPositivePaint.setColor(Color.parseColor("#3B82F6"));
-        barNegativePaint.setColor(Color.parseColor("#EF4444"));
+        barPositivePaint.setColor(primary);
+        barNegativePaint.setColor(error);
 
-        textPaint.setColor(Color.parseColor("#94A3B8"));
+        textPaint.setColor(muted);
         textPaint.setTextSize(26f);
     }
 

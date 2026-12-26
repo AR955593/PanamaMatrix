@@ -1,48 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Official V4.0 Midnight Teal & Champagne Gold Palette -->
-    <color name="teal_dark_bg">#0A141C</color>
-    <color name="teal_dark_surface">#12232D</color>
-    <color name="teal_dark_elevated">#1B303B</color>
-    <color name="teal_accent_dark">#48C9B0</color>
-    <color name="champagne_dark">#C8AE7D</color>
-    <color name="teal_text_primary_dark">#F1F5F4</color>
-    <color name="teal_text_secondary_dark">#94A8B3</color>
-    <color name="teal_border_dark">#2B414D</color>
-    <color name="teal_error_dark">#E57979</color>
-    <color name="teal_warn_dark">#DDB66A</color>
-    <color name="teal_disabled_dark">#22343D</color>
+    <!-- Official V4.1 Graphite & Copper Dark Palette -->
+    <color name="graphite_bg">#141414</color>
+    <color name="graphite_surface">#202020</color>
+    <color name="graphite_elevated">#292929</color>
+    <color name="copper_primary">#D99A6C</color>
+    <color name="steel_secondary">#A8B5C4</color>
+    <color name="graphite_text_primary">#F5F1EB</color>
+    <color name="graphite_text_muted">#A3A3A3</color>
+    <color name="graphite_border">#383838</color>
+    <color name="graphite_nav_selected">#30251F</color>
+    <color name="graphite_disabled">#303030</color>
+    <color name="graphite_success">#86B99A</color>
+    <color name="graphite_error">#E57373</color>
+    <color name="graphite_warning">#E5B76B</color>
 
-    <!-- Light Theme Tokens -->
-    <color name="light_bg">#F4F6F5</color>
+    <!-- Matching Neutral & Copper Light Palette -->
+    <color name="light_bg">#F5F4F2</color>
     <color name="light_surface">#FFFFFF</color>
-    <color name="light_elevated">#EAF0EE</color>
-    <color name="teal_accent_light">#087F70</color>
-    <color name="champagne_light">#8B6B37</color>
-    <color name="light_text_primary">#142C35</color>
-    <color name="light_text_secondary">#526A73</color>
-    <color name="light_border">#DCE5E3</color>
-    <color name="light_error">#B83D45</color>
+    <color name="light_elevated">#ECEAE6</color>
+    <color name="copper_light_primary">#9C5F35</color>
+    <color name="steel_light_secondary">#4F5D6B</color>
+    <color name="light_text_primary">#141414</color>
+    <color name="light_text_muted">#5C5C5C</color>
+    <color name="light_border">#DCDAD6</color>
+    <color name="light_nav_selected">#F2E7DF</color>
+    <color name="light_disabled">#E2E0DC</color>
+    <color name="light_success">#2E6F49</color>
+    <color name="light_error">#B83A3A</color>
+    <color name="light_warning">#A66E1E</color>
 
-    <!-- Semantic Tokens (Light default; Dark overridden in values-night) -->
+    <!-- Semantic Tokens (Light default here; Dark overridden in values-night) -->
     <color name="pm_background">@color/light_bg</color>
     <color name="pm_surface">@color/light_surface</color>
     <color name="pm_surface_elevated">@color/light_elevated</color>
-    <color name="pm_primary">@color/teal_accent_light</color>
+    <color name="pm_primary">@color/copper_light_primary</color>
     <color name="pm_on_primary">#FFFFFF</color>
-    <color name="pm_secondary">@color/champagne_light</color>
-    <color name="pm_success">@color/teal_accent_light</color>
-    <color name="pm_warning">@color/champagne_light</color>
+    <color name="pm_secondary">@color/steel_light_secondary</color>
+    <color name="pm_success">@color/light_success</color>
+    <color name="pm_warning">@color/light_warning</color>
     <color name="pm_error">@color/light_error</color>
-    <color name="pm_disabled">@color/light_elevated</color>
+    <color name="pm_disabled">@color/light_disabled</color>
     <color name="pm_text_primary">@color/light_text_primary</color>
-    <color name="pm_text_secondary">@color/light_text_secondary</color>
+    <color name="pm_text_secondary">@color/light_text_muted</color>
     <color name="pm_divider">@color/light_border</color>
+    <color name="pm_input_bg">@color/light_surface</color>
+    <color name="pm_nav_selected">@color/light_nav_selected</color>
+    <color name="pm_status_bar">@color/light_bg</color>
+    <color name="pm_nav_bar">@color/light_surface</color>
 
-    <!-- Legacy aliases kept for existing XML compatibility -->
-    <color name="navy_deep">@color/teal_dark_bg</color>
-    <color name="dark_text_primary">@color/teal_text_primary_dark</color>
-    <color name="emerald_green">@color/teal_accent_dark</color>
+    <!-- Legacy aliases mapped cleanly to Graphite & Copper tokens -->
+    <color name="navy_deep">@color/graphite_bg</color>
+    <color name="dark_text_primary">@color/graphite_text_primary</color>
+    <color name="emerald_green">@color/pm_success</color>
     <color name="crimson_red">@color/pm_error</color>
     <color name="amber_warn">@color/pm_warning</color>
 </resources>

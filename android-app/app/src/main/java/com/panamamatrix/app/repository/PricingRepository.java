@@ -205,7 +205,9 @@ public class PricingRepository {
                     cb.onError(extractError(res, "Invalid email or password"));
                 }
             } catch (Exception e) {
-                cb.onError("Cannot reach backend server: " + (e.getMessage() != null ? e.getMessage() : "Network error"));
+                cb.onError("Cannot reach server at " + settingsManager.getBackendUrl()
+                        + " (" + (e.getMessage() != null ? e.getMessage() : "Network error")
+                        + "). On a physical phone, configure http://<PC_LAN_IP>:8080/ or use Guest Mode.");
             }
         });
     }
@@ -230,7 +232,9 @@ public class PricingRepository {
                     cb.onError(extractError(res, "Registration failed"));
                 }
             } catch (Exception e) {
-                cb.onError("Cannot reach backend server: " + (e.getMessage() != null ? e.getMessage() : "Network error"));
+                cb.onError("Cannot reach server at " + settingsManager.getBackendUrl()
+                        + " (" + (e.getMessage() != null ? e.getMessage() : "Network error")
+                        + "). On a physical phone, configure http://<PC_LAN_IP>:8080/ or use Guest Mode.");
             }
         });
     }

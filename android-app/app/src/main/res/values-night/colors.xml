@@ -1,16 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="pm_background">@color/teal_dark_bg</color>
-    <color name="pm_surface">@color/teal_dark_surface</color>
-    <color name="pm_surface_elevated">@color/teal_dark_elevated</color>
-    <color name="pm_primary">@color/teal_accent_dark</color>
-    <color name="pm_on_primary">@color/teal_dark_bg</color>
-    <color name="pm_secondary">@color/champagne_dark</color>
-    <color name="pm_success">@color/teal_accent_dark</color>
-    <color name="pm_warning">@color/teal_warn_dark</color>
-    <color name="pm_error">@color/teal_error_dark</color>
-    <color name="pm_disabled">@color/teal_disabled_dark</color>
-    <color name="pm_text_primary">@color/teal_text_primary_dark</color>
-    <color name="pm_text_secondary">@color/teal_text_secondary_dark</color>
-    <color name="pm_divider">@color/teal_border_dark</color>
+    <color name="pm_background">@color/graphite_bg</color>
+    <color name="pm_surface">@color/graphite_surface</color>
+    <color name="pm_surface_elevated">@color/graphite_elevated</color>
+    <color name="pm_primary">@color/copper_primary</color>
+    <color name="pm_on_primary">@color/graphite_bg</color>
+    <color name="pm_secondary">@color/steel_secondary</color>
+    <color name="pm_success">@color/graphite_success</color>
+    <color name="pm_warning">@color/graphite_warning</color>
+    <color name="pm_error">@color/graphite_error</color>
+    <color name="pm_disabled">@color/graphite_disabled</color>
+    <color name="pm_text_primary">@color/graphite_text_primary</color>
+    <color name="pm_text_secondary">@color/graphite_text_muted</color>
+    <color name="pm_divider">@color/graphite_border</color>
+    <color name="pm_input_bg">@color/graphite_surface</color>
+    <color name="pm_nav_selected">@color/graphite_nav_selected</color>
+    <color name="pm_status_bar">@color/graphite_bg</color>
+    <color name="pm_nav_bar">@color/graphite_bg</color>
 </resources>

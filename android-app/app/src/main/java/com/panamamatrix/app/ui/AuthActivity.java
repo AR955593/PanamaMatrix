@@ -6,11 +6,14 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Patterns;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.panamamatrix.app.databinding.ActivityAuthBinding;
+import com.panamamatrix.app.network.ApiClient;
 import com.panamamatrix.app.network.PanamaApiService;
 import com.panamamatrix.app.repository.PricingRepository;
 import com.panamamatrix.app.util.CurrencyManager;
@@ -39,6 +42,9 @@ public class AuthActivity extends AppCompatActivity {
         settingsManager = new SettingsManager(this);
         selectedRegCurrency = settingsManager.getPreferredCurrency();
         updateRegCurrencyLabel();
+        updateServerConfigLabel();
+
+        binding.btnAuthServerConfig.setOnClickListener(v -> showServerConfigDialog());
 
         binding.btnRegCurrency.setOnClickListener(v ->
                 CurrencyPickerDialog.show(this, selectedRegCurrency, item -> {
@@ -239,6 +245,46 @@ public class AuthActivity extends AppCompatActivity {
 
     private String textOf(android.widget.EditText et) {
         return et.getText() == null ? "" : et.getText().toString().trim();
+    }
+
+    private void updateServerConfigLabel() {
+        binding.btnAuthServerConfig.setText("Server: " + settingsManager.getBackendUrl() + " (Configure)");
+    }
+
+    private void showServerConfigDialog() {
+        EditText input = new EditText(this);
+        input.setText(settingsManager.getBackendUrl());
+        input.setHint("http://192.168.x.x:8080/ or http://10.0.2.2:8080/");
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        input.setPadding(pad, pad, pad, pad);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Backend Server URL")
+                .setMessage("Emulator: http://10.0.2.2:8080/\nPhysical Phone (same Wi-Fi): http://<PC_LAN_IP>:8080/\nProduction: https://<your-domain>/")
+                .setView(input)
+                .setPositiveButton("Save & Test", (d, w) -> {
+                    String raw = input.getText() == null ? "" : input.getText().toString().trim();
+                    String normalized = ApiClient.normalizeUrl(raw);
+                    settingsManager.setBackendUrl(normalized);
+                    updateServerConfigLabel();
+                    setLoading(true);
+                    repository.checkBackendHealth(new PricingRepository.Callback<>() {
+                        @Override public void onSuccess(PanamaApiService.HealthResponse res) {
+                            runOnUiThread(() -> {
+                                setLoading(false);
+                                Toast.makeText(AuthActivity.this, "Connected: " + res.status, Toast.LENGTH_SHORT).show();
+                            });
+                        }
+                        @Override public void onError(String msg) {
+                            runOnUiThread(() -> {
+                                setLoading(false);
+                                showError("Server unreachable at " + normalized + " (" + msg + "). Check IP, firewall port 8080, or use Guest Mode.");
+                            });
+                        }
+                    });
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void updateRegCurrencyLabel() {

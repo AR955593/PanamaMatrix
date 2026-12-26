@@ -33,10 +33,21 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/space_lg"
+            android:layout_marginBottom="@dimen/space_xs"
             android:text="@string/app_tagline"
             android:textColor="@color/pm_secondary"
             android:textSize="13sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAuthServerConfig"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_md"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="Server: http://10.0.2.2:8080/ (Tap to configure)"
+            android:textColor="@color/pm_primary"
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/tvAuthError"
