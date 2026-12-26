@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.gson.Gson;
 import com.panamamatrix.app.databinding.FragmentBlackScholesBinding;
 import com.panamamatrix.app.util.CurrencyManager;
+import com.panamamatrix.app.util.MotionHelper;
 import com.panamamatrix.app.viewmodel.MainViewModel;
 import com.panamamatrix.pricing.engine.BlackScholesEngine;
 import com.panamamatrix.pricing.model.BlackScholesResult;
@@ -88,18 +89,21 @@ public class BlackScholesFragment extends Fragment {
 
         binding.cardBsGuide.setVisibility(View.GONE);
         if (binding.cardBsResult.getVisibility() != View.VISIBLE) {
-            binding.cardBsResult.setAlpha(0f);
-            binding.cardBsResult.setVisibility(View.VISIBLE);
-            binding.cardBsResult.animate().alpha(1f).setDuration(180).start();
+            MotionHelper.revealCard(binding.cardBsResult);
         }
-        binding.tvCallPrice.setText(CurrencyManager.formatAnalytical(result.getCallPrice(), code, prec, indian));
-        binding.tvPutPrice.setText(CurrencyManager.formatAnalytical(result.getPutPrice(), code, prec, indian));
+        MotionHelper.animateMonetaryValue(binding.tvCallPrice, result.getCallPrice(), code, prec, indian);
+        MotionHelper.animateMonetaryValue(binding.tvPutPrice, result.getPutPrice(), code, prec, indian);
 
         String ts = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date());
         double execMs = result.getExecutionTimeNanos() / 1_000_000.0;
+        double intrinsicCall = lastInput != null ? Math.max(lastInput.getStockPrice() - lastInput.getStrikePrice(), 0.0) : 0.0;
+        double timeValCall = Math.max(0.0, result.getCallPrice() - intrinsicCall);
         binding.tvBsDetails.setText(String.format(Locale.US,
-                "Denomination: %s\nd1: %.6f  |  d2: %.6f\nPut-Call Parity Residual: %.2e\nExecution: %.3f ms (Local Offline)  •  %s",
-                code, result.getD1(), result.getD2(), result.getPutCallParityResidual(), execMs, ts));
+                "Denomination: %s\nCall Intrinsic: %s  |  Time Value: %s\nd1: %.6f  |  d2: %.6f\nPut-Call Parity Residual: %.2e\nExecution: %.3f ms (Local Engine)  •  %s",
+                code,
+                CurrencyManager.formatAnalytical(intrinsicCall, code, prec, indian),
+                CurrencyManager.formatAnalytical(timeValCall, code, prec, indian),
+                result.getD1(), result.getD2(), result.getPutCallParityResidual(), execMs, ts));
 
         if (lastInput != null) {
             renderCharts(lastInput);

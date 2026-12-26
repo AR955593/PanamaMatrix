@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Official V4.1 Graphite & Copper Dark Palette -->
+    <!-- V5.0 Dark Theme — Graphite & Copper -->
     <color name="graphite_bg">#141414</color>
     <color name="graphite_surface">#202020</color>
     <color name="graphite_elevated">#292929</color>
@@ -15,41 +15,41 @@
     <color name="graphite_error">#E57373</color>
     <color name="graphite_warning">#E5B76B</color>
 
-    <!-- Matching Neutral & Copper Light Palette -->
-    <color name="light_bg">#F5F4F2</color>
-    <color name="light_surface">#FFFFFF</color>
-    <color name="light_elevated">#ECEAE6</color>
-    <color name="copper_light_primary">#9C5F35</color>
-    <color name="steel_light_secondary">#4F5D6B</color>
-    <color name="light_text_primary">#141414</color>
-    <color name="light_text_muted">#5C5C5C</color>
-    <color name="light_border">#DCDAD6</color>
-    <color name="light_nav_selected">#F2E7DF</color>
-    <color name="light_disabled">#E2E0DC</color>
-    <color name="light_success">#2E6F49</color>
-    <color name="light_error">#B83A3A</color>
-    <color name="light_warning">#A66E1E</color>
+    <!-- V5.0 Light Theme — Porcelain & Copper -->
+    <color name="porcelain_bg">#F7F6F3</color>
+    <color name="porcelain_surface">#FFFFFF</color>
+    <color name="porcelain_elevated">#EEECE8</color>
+    <color name="porcelain_primary">#995C36</color>
+    <color name="porcelain_secondary">#526170</color>
+    <color name="porcelain_text_primary">#191919</color>
+    <color name="porcelain_text_muted">#666666</color>
+    <color name="porcelain_border">#DCD9D4</color>
+    <color name="porcelain_selected">#F0E2D6</color>
+    <color name="porcelain_success">#287A50</color>
+    <color name="porcelain_error">#B42332</color>
+    <color name="porcelain_warning">#916017</color>
 
     <!-- Semantic Tokens (Light default here; Dark overridden in values-night) -->
-    <color name="pm_background">@color/light_bg</color>
-    <color name="pm_surface">@color/light_surface</color>
-    <color name="pm_surface_elevated">@color/light_elevated</color>
-    <color name="pm_primary">@color/copper_light_primary</color>
+    <color name="pm_background">@color/porcelain_bg</color>
+    <color name="pm_surface">@color/porcelain_surface</color>
+    <color name="pm_surface_elevated">@color/porcelain_elevated</color>
+    <color name="pm_primary">@color/porcelain_primary</color>
     <color name="pm_on_primary">#FFFFFF</color>
-    <color name="pm_secondary">@color/steel_light_secondary</color>
-    <color name="pm_success">@color/light_success</color>
-    <color name="pm_warning">@color/light_warning</color>
-    <color name="pm_error">@color/light_error</color>
-    <color name="pm_disabled">@color/light_disabled</color>
-    <color name="pm_text_primary">@color/light_text_primary</color>
-    <color name="pm_text_secondary">@color/light_text_muted</color>
-    <color name="pm_divider">@color/light_border</color>
-    <color name="pm_input_bg">@color/light_surface</color>
-    <color name="pm_nav_selected">@color/light_nav_selected</color>
-    <color name="pm_status_bar">@color/light_bg</color>
-    <color name="pm_nav_bar">@color/light_surface</color>
+    <color name="pm_secondary">@color/porcelain_secondary</color>
+    <color name="pm_success">@color/porcelain_success</color>
+    <color name="pm_warning">@color/porcelain_warning</color>
+    <color name="pm_error">@color/porcelain_error</color>
+    <color name="pm_disabled">@color/porcelain_elevated</color>
+    <color name="pm_text_primary">@color/porcelain_text_primary</color>
+    <color name="pm_text_secondary">@color/porcelain_text_muted</color>
+    <color name="pm_divider">@color/porcelain_border</color>
+    <color name="pm_input_bg">@color/porcelain_surface</color>
+    <color name="pm_nav_selected">@color/porcelain_selected</color>
+    <color name="pm_status_bar">@color/porcelain_bg</color>
+    <color name="pm_nav_bar">@color/porcelain_surface</color>
+    <color name="pm_ripple">#1F995C36</color>
 
-    <!-- Legacy aliases mapped cleanly to Graphite & Copper tokens -->
+    <!-- Legacy aliases -->
     <color name="navy_deep">@color/graphite_bg</color>
     <color name="dark_text_primary">@color/graphite_text_primary</color>
     <color name="emerald_green">@color/pm_success</color>

@@ -20,8 +20,15 @@
             android:layout_height="?attr/actionBarSize"
             android:background="@color/pm_status_bar"
             app:menu="@menu/top_app_bar_menu"
+            app:navigationIconTint="@color/pm_text_primary"
             app:title="@string/app_name"
+            app:titleTextAppearance="@style/PanamaBrandTitle"
             app:titleTextColor="@color/pm_text_primary" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/pm_divider" />
     </LinearLayout>
 
     <FrameLayout
@@ -30,14 +37,19 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/pm_divider" />
+
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/pm_surface"
         app:itemActiveIndicatorStyle="@style/PanamaBottomNavIndicator"
-        app:itemIconTint="@color/pm_primary"
-        app:itemTextColor="@color/pm_text_primary"
+        app:itemIconTint="@color/bottom_nav_tint"
+        app:itemTextColor="@color/bottom_nav_tint"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/bottom_nav_menu" />
 

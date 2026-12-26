@@ -17,4 +17,5 @@
     <color name="pm_nav_selected">@color/graphite_nav_selected</color>
     <color name="pm_status_bar">@color/graphite_bg</color>
     <color name="pm_nav_bar">@color/graphite_bg</color>
+    <color name="pm_ripple">#28D99A6C</color>
 </resources>

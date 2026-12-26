@@ -1,16 +1,18 @@
 package com.panamamatrix.app.util;
 
 import android.app.Activity;
+import android.content.res.Configuration;
 import android.view.View;
 
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 /**
  * Edge-to-edge WindowInsets helper preventing status bar, display cutout,
- * navigation bar, and IME keyboard overlap without hardcoded heights.
+ * navigation bar, and IME keyboard overlap, and setting light/dark system bar icons.
  */
 public final class InsetsHelper {
 
@@ -18,11 +20,14 @@ public final class InsetsHelper {
 
     public static void enableEdgeToEdge(Activity activity) {
         WindowCompat.setDecorFitsSystemWindows(activity.getWindow(), false);
+        int nightFlags = activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        boolean isDark = (nightFlags == Configuration.UI_MODE_NIGHT_YES);
+        WindowInsetsControllerCompat controller = new WindowInsetsControllerCompat(
+                activity.getWindow(), activity.getWindow().getDecorView());
+        controller.setAppearanceLightStatusBars(!isDark);
+        controller.setAppearanceLightNavigationBars(!isDark);
     }
 
-    /**
-     * Applies top system bar + cutout inset to topView and bottom navigation bar inset to bottomView.
-     */
     public static void applyTopAndBottomInsets(View topView, View bottomView) {
         final int origTopPad = topView.getPaddingTop();
         final int origLeftPad = topView.getPaddingLeft();
@@ -50,9 +55,6 @@ public final class InsetsHelper {
         }
     }
 
-    /**
-     * Applies top + bottom + IME insets to a standalone full-screen root view (Onboarding, Auth).
-     */
     public static void applyFullScreenInsets(View rootView) {
         final int origLeft = rootView.getPaddingLeft();
         final int origTop = rootView.getPaddingTop();

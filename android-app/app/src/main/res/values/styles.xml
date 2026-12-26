@@ -2,7 +2,7 @@
 <resources>
     <style name="PanamaCard" parent="Widget.Material3.CardView.Outlined">
         <item name="cardBackgroundColor">@color/pm_surface</item>
-        <item name="cardCornerRadius">@dimen/card_radius_sm</item>
+        <item name="cardCornerRadius">@dimen/card_radius</item>
         <item name="strokeColor">@color/pm_divider</item>
         <item name="strokeWidth">1dp</item>
         <item name="cardElevation">0dp</item>
@@ -10,7 +10,7 @@
 
     <style name="PanamaElevatedCard" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">@color/pm_surface_elevated</item>
-        <item name="cardCornerRadius">@dimen/card_radius_sm</item>
+        <item name="cardCornerRadius">@dimen/card_radius</item>
         <item name="strokeColor">@color/pm_divider</item>
         <item name="strokeWidth">1dp</item>
         <item name="cardElevation">0dp</item>
@@ -20,7 +20,34 @@
         <item name="android:color">@color/pm_nav_selected</item>
     </style>
 
-    <!-- Typography Hierarchy -->
+    <style name="PanamaChip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_bg_selector</item>
+        <item name="chipStrokeColor">@color/chip_stroke_selector</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="android:textColor">@color/chip_text_selector</item>
+        <item name="checkedIconTint">@color/pm_primary</item>
+        <item name="chipCornerRadius">@dimen/control_radius</item>
+    </style>
+
+    <style name="PanamaTextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/pm_input_bg</item>
+        <item name="boxCornerRadiusTopStart">@dimen/control_radius</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/control_radius</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/control_radius</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/control_radius</item>
+        <item name="boxStrokeColor">@color/pm_primary</item>
+        <item name="hintTextColor">@color/pm_primary</item>
+    </style>
+
+    <!-- V5.0 Typography Hierarchy (Inter + Tabular Monospace) -->
+    <style name="PanamaBrandTitle">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textColor">@color/pm_text_primary</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+
     <style name="PanamaMetricHero">
         <item name="android:fontFamily">monospace</item>
         <item name="android:fontFeatureSettings">tnum</item>
@@ -29,31 +56,38 @@
     </style>
 
     <style name="PanamaPageHeader">
+        <item name="android:fontFamily">@font/inter</item>
         <item name="android:textColor">@color/pm_text_primary</item>
-        <item name="android:textSize">24sp</item>
+        <item name="android:textSize">26sp</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.01</item>
     </style>
 
     <style name="PanamaSectionTitle">
+        <item name="android:fontFamily">@font/inter</item>
         <item name="android:textColor">@color/pm_text_primary</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="PanamaCardTitle">
+        <item name="android:fontFamily">@font/inter</item>
         <item name="android:textColor">@color/pm_text_primary</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="PanamaBody">
+        <item name="android:fontFamily">@font/inter</item>
         <item name="android:textColor">@color/pm_text_primary</item>
         <item name="android:textSize">14sp</item>
+        <item name="android:lineSpacingExtra">3dp</item>
     </style>
 
     <style name="PanamaSubtitle">
+        <item name="android:fontFamily">@font/inter</item>
         <item name="android:textColor">@color/pm_text_secondary</item>
-        <item name="android:textSize">12sp</item>
+        <item name="android:textSize">13sp</item>
     </style>
 
     <style name="PanamaMonoValue">
@@ -64,16 +98,31 @@
     </style>
 
     <style name="PanamaPrimaryButton" parent="Widget.Material3.Button">
+        <item name="android:fontFamily">@font/inter</item>
         <item name="android:minHeight">@dimen/touch_target_min</item>
         <item name="backgroundTint">@color/pm_primary</item>
         <item name="android:textColor">@color/pm_on_primary</item>
-        <item name="cornerRadius">12dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="cornerRadius">@dimen/control_radius</item>
+        <item name="rippleColor">@color/pm_ripple</item>
     </style>
 
     <style name="PanamaOutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:fontFamily">@font/inter</item>
         <item name="android:minHeight">@dimen/touch_target_min</item>
         <item name="android:textColor">@color/pm_primary</item>
-        <item name="cornerRadius">12dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="cornerRadius">@dimen/control_radius</item>
         <item name="strokeColor">@color/pm_divider</item>
+        <item name="rippleColor">@color/pm_ripple</item>
+    </style>
+
+    <style name="PanamaSegmentedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="backgroundTint">@color/chip_bg_selector</item>
+        <item name="android:textColor">@color/chip_text_selector</item>
+        <item name="strokeColor">@color/chip_stroke_selector</item>
+        <item name="cornerRadius">@dimen/control_radius</item>
     </style>
 </resources>

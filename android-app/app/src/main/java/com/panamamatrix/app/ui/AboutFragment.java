@@ -29,24 +29,15 @@ public class AboutFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         binding.tvAboutVersion.setText("Version " + BuildConfig.VERSION_NAME);
-        binding.tvAboutBody.setText(
-                "PanamaMatrix is a hybrid quantitative finance platform combining a shared pure-Java pricing engine, a Spring Boot off-heap REST backend, and a native Android client.\n\n" +
-                "Supported Pricing Models:\n" +
-                "• Black-Scholes-Merton European Call & Put (with continuous dividend yield)\n" +
-                "• Analytical Greeks (Delta, Gamma, Theta, Vega, Rho)\n" +
-                "• Geometric Brownian Motion Monte Carlo Simulation with 95% CI\n\n" +
-                "Technology Stack:\n" +
-                "• Android Java, Material Design 3, MVVM, Room, Retrofit, OkHttp\n" +
-                "• Pure Java pricing-core (100% offline capable)\n" +
-                "• Spring Boot 3.4 REST API with Direct Off-Heap ByteBuffer\n\n" +
-                "Android Optimization Limitations:\n" +
-                "• Android ART does not include desktop HotSpot jdk.incubator.vector (Vector API) or java.lang.foreign (Project Panama FFM). Mobile calculations safely execute on verified scalar Java pricing-core, while off-heap execution runs on the Spring Boot backend."
-        );
 
-        binding.btnOpenGithub.setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.GITHUB_URL));
-            startActivity(intent);
+        binding.btnToggleTechDetails.setOnClickListener(v -> {
+            boolean show = binding.tvAboutTechStack.getVisibility() != View.VISIBLE;
+            binding.tvAboutTechStack.setVisibility(show ? View.VISIBLE : View.GONE);
+            binding.btnToggleTechDetails.setText(show ? "Hide Technology Stack" : "Show Technology Stack");
         });
+
+        binding.btnOpenGithub.setOnClickListener(v ->
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.GITHUB_URL))));
     }
 
     @Override

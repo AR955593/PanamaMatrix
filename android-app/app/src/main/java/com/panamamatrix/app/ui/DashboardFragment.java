@@ -39,10 +39,10 @@ public class DashboardFragment extends Fragment {
         viewModel = new ViewModelProvider(requireActivity()).get(MainViewModel.class);
 
         TokenStorage ts = viewModel.getTokenStorage();
-        binding.tvDashGreeting.setText("Welcome, " + ts.getUserName());
+        binding.tvDashGreeting.setText(ts.isAuthenticated() ? "Hello, " + ts.getUserName() : "Quantitative Workspace");
         binding.tvDashAccountBadge.setText(ts.isAuthenticated()
-                ? "Authenticated Account (" + ts.getUserEmail() + ")"
-                : "Guest Mode • Offline Pricing Ready");
+                ? "Authenticated (" + ts.getUserEmail() + ")"
+                : "Guest workspace • Local engine ready");
 
         viewModel.getBackendStatusText().observe(getViewLifecycleOwner(), status ->
                 binding.tvBackendStatus.setText("Engine Status: " + status));

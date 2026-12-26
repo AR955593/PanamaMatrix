@@ -1,0 +1,11 @@
+# PanamaMatrix V5.0 — Screenshot-Based UI/UX Audit
+
+| Issue Identified | Affected Source File(s) | Root Cause | Implemented V5.0 Fix | Verification |
+| :--- | :--- | :--- | :--- | :--- |
+| White toolbar & status bar icons on light background | `InsetsHelper.java`, `MainActivity.java`, `activity_main.xml` | Missing `WindowInsetsControllerCompat.setAppearanceLightStatusBars()` and hardcoded `#FFFFFF` vector icons without tint | Added light/dark system bar appearance control in `InsetsHelper` + `tintToolbarIcons()` using `@color/pm_text_primary` | Verified in code & lint; device visual check pending |
+| Default purple Material selection on chips & segmented controls | `themes.xml`, `styles.xml`, `fragment_greeks.xml`, `fragment_monte_carlo.xml` | Material 3 `colorPrimaryContainer` / `colorSecondaryContainer` & `chipStyle` unconfigured | Explicit M3 color roles + `res/color/chip_*.xml` selectors + `@style/PanamaSegmentedButton` | Verified in XML & lint |
+| History tab stays selected on Settings/About | `MainActivity.java` | Secondary fragments pushed to back stack without updating `bottomNav` visibility/selection | Hide `bottomNav` + show Back arrow on secondary screens; restore `lastPrimaryTabId` via `OnBackStackChangedListener` | Verified in `MainActivity.java` |
+| Oversized splash logo | `ic_launcher_foreground.xml`, `themes.xml` | `16dp` inset allowed logo to touch adaptive icon edges | Increased adaptive safe-zone inset to `22dp` with `Theme.PanamaMatrix.Splash` | Verified in XML & APK |
+| `http://10.0.2.2:8080/` default on physical phone | `SettingsManager.java`, `AuthActivity.java` | Unconditional emulator URL default | Emulator check (`Build.FINGERPRINT`/`MODEL`) vs empty prompt + Server Config dialog on `AuthActivity` | Verified in code & unit/E2E tests |
+| Long outdated text in About (`Direct ByteBuffer` only) | `fragment_about.xml`, `AboutFragment.java` | V1.0 copy never updated for V3/V5 Panama `Arena`/`MemorySegment` | Rewrote concise structured About with expandable Technology Stack | Verified in `fragment_about.xml` |
+| Hardcoded `$` & missing empty-state CTA in History | `HistoryFragment.java`, `BlackScholesFragment.java` | Static `$` prefixes & single empty message | Currency-aware `CurrencyManager` formatting, search vs empty states, disabled Export/Clear when empty | Verified in `AndroidAppUnitTest` |

@@ -39,7 +39,21 @@ public final class SettingsManager {
     }
 
     public String getBackendUrl() {
-        return prefs.getString(KEY_BACKEND_URL, "http://10.0.2.2:8080/");
+        String saved = prefs.getString(KEY_BACKEND_URL, null);
+        if (saved != null) return saved;
+        return isEmulator() ? "http://10.0.2.2:8080/" : "";
+    }
+
+    public boolean isBackendConfigured() {
+        String url = getBackendUrl();
+        return url != null && !url.trim().isEmpty();
+    }
+
+    private static boolean isEmulator() {
+        String fp = android.os.Build.FINGERPRINT;
+        String model = android.os.Build.MODEL;
+        return (fp != null && (fp.contains("generic") || fp.contains("emulator")))
+                || (model != null && (model.contains("Emulator") || model.contains("sdk_gphone")));
     }
 
     public void setBackendUrl(String url) {

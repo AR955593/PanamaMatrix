@@ -139,11 +139,22 @@ public class HistoryFragment extends Fragment {
             boolean typeMatch = "ALL".equals(selectedType) || selectedType.equals(e.calculationType);
             boolean textMatch = searchQuery.isEmpty()
                     || e.summaryText.toLowerCase(Locale.US).contains(searchQuery)
-                    || e.calculationType.toLowerCase(Locale.US).contains(searchQuery);
+                    || e.calculationType.toLowerCase(Locale.US).contains(searchQuery)
+                    || e.currencyCode.toLowerCase(Locale.US).contains(searchQuery);
             if (typeMatch && textMatch) filtered.add(e);
         }
         adapter.submitList(filtered);
-        binding.tvEmptyHistory.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
+        boolean hasAny = !allItems.isEmpty();
+        binding.btnExportCsv.setEnabled(hasAny);
+        binding.btnClearHistory.setEnabled(hasAny);
+        if (filtered.isEmpty()) {
+            binding.tvEmptyHistory.setVisibility(View.VISIBLE);
+            binding.tvEmptyHistory.setText(hasAny
+                    ? "No matching calculations.\nTry clearing your search or filter."
+                    : "No calculations yet.\nRun a pricing or risk analysis to get started.");
+        } else {
+            binding.tvEmptyHistory.setVisibility(View.GONE);
+        }
     }
 
     @Override

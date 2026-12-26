@@ -38,18 +38,18 @@ public class OnboardingActivity extends AppCompatActivity {
     private final Page[] pages = new Page[] {
             new Page(
                     R.drawable.ill_onboarding_1,
-                    "Quantitative Finance, Simplified",
-                    "Compute institutional-grade Black-Scholes-Merton Call & Put option prices, put-call parity, and payoff curves directly on your phone."
+                    "Precision in Option Pricing",
+                    "Compute Black-Scholes-Merton Call and Put fair values, put-call parity residuals, and payoff curves in your preferred ISO 4217 currency."
             ),
             new Page(
                     R.drawable.ill_onboarding_2,
-                    "Powerful Financial Analytics",
-                    "Analyze option sensitivities with Delta, Gamma, Theta, Vega, and Rho, plus reproducible Monte Carlo GBM simulations with convergence charts."
+                    "Portfolio Risk Intelligence",
+                    "Evaluate analytical Delta, Gamma, Vega, Theta, and Rho sensitivities alongside reproducible stochastic Monte Carlo simulations."
             ),
             new Page(
                     R.drawable.ill_onboarding_3,
-                    "High-Performance Pricing Engine",
-                    "Shared pure-Java pricing-core runs 100% offline on Android ART, with optional Spring Boot off-heap server acceleration when connected."
+                    "High-Performance Java Engineering",
+                    "Run verified scalar pricing offline on Android ART, or connect to the desktop JDK 25 backend for Project Panama off-heap memory, SIMD Vector API, and LMAX Disruptor."
             )
     };
 

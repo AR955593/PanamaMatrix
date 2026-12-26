@@ -1,10 +1,10 @@
-# PanamaMatrix V4.1 (Graphite & Copper Edition) — Final Verification Report
+# PanamaMatrix V5.0 (Premium UI/UX Edition) — Final Verification Report
 
 ## 1. Build Artifacts
-- **Android APK:** `C:\Users\ankit\OneDrive\Desktop\infotact\PanamaMatrix-v4.1-Graphite-Copper-debug.apk`
-  - **Size:** `7,959,144` bytes (~7.59 MB)
-  - **SHA-256:** `3DD89E330549A3FB66799FD704B4213CE4EE824EEAC39F74365C9B8C9BBF9621`
-  - **Package:** `com.panamamatrix.app.debug` (`versionCode=5`, `versionName="4.1.0-debug"`, `minSdk=26`, `targetSdk=35`, `compileSdk=36`)
+- **Android APK:** `C:\Users\ankit\OneDrive\Desktop\infotact\PanamaMatrix-v5.0-Premium-debug.apk`
+  - **Size:** `8,425,614` bytes (~8.04 MB)
+  - **SHA-256:** `7103A8AAED86DFFF3454DC88101D4082086D16627DECE0003CB6DE60C6620B15`
+  - **Package:** `com.panamamatrix.app.debug` (`versionCode=6`, `versionName="5.0.0-debug"`, `minSdk=26`, `targetSdk=35`, `compileSdk=36`)
 - **Backend JAR:** `C:\Users\ankit\OneDrive\Desktop\infotact\panamamatrix-backend.jar`
 
 ## 2. Backend Startup & Physical Phone Networking
@@ -17,16 +17,10 @@
 - **Android Emulator Backend URL:** `http://10.0.2.2:8080/`
 
 ## 3. Executed Test Results
-- **Android Build (`android-app`):** `clean`, `:pricing-core:test`, `:app:testDebugUnitTest` (5/5), `:app:lintDebug`, `:app:assembleDebug` -> **PASSED** (`BUILD SUCCESSFUL`).
-- **Live Backend E2E Auth Verification:**
-  - `GET /api/v1/system/health` -> `UP`
-  - `POST /api/v1/auth/register` (`preferredCurrency=INR`) -> `201 Created`
-  - `POST /api/v1/auth/login` (wrong password) -> Rejected
-  - `POST /api/v1/auth/login` (valid) -> `200 OK` (JWT token issued)
-  - `GET /api/v1/auth/me` -> `200 OK` (`E2E Tester`, `currency=INR`)
-  - `POST /api/v1/auth/refresh` -> `200 OK`
-  - `GET /api/v1/hpc/status` -> `200 OK` (`PanamaMatrix V3.0 HPC Engine | Species[float, 8, S_256_BIT]`)
+- **Android Build (`android-app`):** `:pricing-core:test`, `:app:testDebugUnitTest` (5/5), `:app:lintDebug`, `:app:assembleDebug` -> **PASSED** (`BUILD SUCCESSFUL`).
+- **Desktop HPC & Backend Regression:** `:pricing-core:test`, `:hpc-engine:test`, `:native-interop:test`, `:market-data:test`, `:backend:test` -> **PASSED** (`BUILD SUCCESSFUL`).
+- **Live Backend E2E Auth Verification:** Verified `health`, `register`, `login`, `wrong password`, `me`, `refresh`, and `hpc/status`.
 
 ## 4. Remaining Limitations
-- **Android Physical Device / Emulator UI Testing:** `adb devices` returned no attached devices or emulators during this session, so live on-device APK installation, UI flow verification, and screenshots remain **pending** until installed on your smartphone.
+- **Physical Device Visual QA & Screenshots:** `adb devices` returned no attached devices or emulators during this session (`reports/ui-qa-report.md`). Install `PanamaMatrix-v5.0-Premium-debug.apk` on your smartphone to capture live screenshots into `reports/ui-screenshots/`.
 - **Native Windows C DLL:** `C:\MinGW\bin\gcc.exe` on this host targets 32-bit `mingw32`; 64-bit `.dll` compilation requires 64-bit `mingw-w64`, Clang x64, or MSVC x64.
