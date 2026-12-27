@@ -123,4 +123,34 @@ class PricingCoreTest {
         assertThrows(IllegalArgumentException.class, () ->
                 mcEngine.simulate(new OptionInput(100.0, 100.0, 0.05, 0.20, 1.0), OptionType.CALL, 0, 1L));
     }
+
+    @Test
+    void blackScholesNoArbitrageBoundsAcrossMoneyness() {
+        double[] spots = {60.0, 100.0, 150.0};
+        for (double s : spots) {
+            OptionInput input = new OptionInput(s, 100.0, 0.05, 0.25, 0.5, 0.01);
+            BlackScholesResult result = bsEngine.price(input);
+
+            double discountedSpot = s * Math.exp(-0.01 * 0.5);
+            double discountedStrike = 100.0 * Math.exp(-0.05 * 0.5);
+            double callLowerBound = Math.max(0.0, discountedSpot - discountedStrike);
+            double putLowerBound = Math.max(0.0, discountedStrike - discountedSpot);
+
+            assertTrue(result.getCallPrice() >= callLowerBound - 1e-12);
+            assertTrue(result.getCallPrice() <= discountedSpot + 1e-12);
+            assertTrue(result.getPutPrice() >= putLowerBound - 1e-12);
+            assertTrue(result.getPutPrice() <= discountedStrike + 1e-12);
+        }
+    }
+
+    @Test
+    void monteCarloPutConvergenceMatchesAnalytical() {
+        OptionInput input = new OptionInput(95.0, 105.0, 0.03, 0.22, 1.0, 0.01);
+        double analyticalPut = bsEngine.price(input).getPutPrice();
+
+        MonteCarloResult putMc = mcEngine.simulate(input, OptionType.PUT, 100_000, 123L);
+        assertEquals(100_000, putMc.getCompletedPaths());
+        assertFalse(putMc.isCancelled());
+        assertTrue(Math.abs(putMc.getEstimatedPrice() - analyticalPut) < 3.5 * putMc.getStandardError());
+    }
 }
