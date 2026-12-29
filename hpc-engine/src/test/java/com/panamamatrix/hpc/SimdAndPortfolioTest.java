@@ -91,5 +91,18 @@ class SimdAndPortfolioTest {
         // Zero volatility ITM call
         float zeroVol = ScalarPortfolioEngine.priceSingleFloat(110f, 100f, 0.05f, 0.0f, 1f, 0f, 0);
         assertTrue(zeroVol > 10.0f);
+        // Expired ITM put -> intrinsic value, expired OTM call/put -> 0
+        assertEquals(12.0f, ScalarPortfolioEngine.priceSingleFloat(88f, 100f, 0.05f, 0.2f, 0f, 0f, 1), 1e-5f);
+        assertEquals(0.0f, ScalarPortfolioEngine.priceSingleFloat(88f, 100f, 0.05f, 0.2f, 0f, 0f, 0), 1e-5f);
+        assertEquals(0.0f, ScalarPortfolioEngine.priceSingleFloat(115f, 100f, 0.05f, 0.2f, 0f, 0f, 1), 1e-5f);
+    }
+
+    @Test
+    void vectorMonteCarloPutConvergesToBlackScholes() {
+        float[] normals = VectorMonteCarloEngine.generateNormals(100_000, 77L);
+        double mcPut = VectorMonteCarloEngine.simulateWithNormals(
+                100f, 100f, 0.05f, 0.20f, 1.0f, 0.0f, OptionType.PUT, normals);
+        double bsPut = new BlackScholesEngine().price(new OptionInput(100, 100, 0.05, 0.20, 1.0, 0.0)).getPutPrice();
+        assertEquals(bsPut, mcPut, 0.20);
     }
 }
