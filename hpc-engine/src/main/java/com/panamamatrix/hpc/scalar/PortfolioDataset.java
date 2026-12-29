@@ -28,6 +28,9 @@ public final class PortfolioDataset {
     public final double[] multipliersD;
 
     public PortfolioDataset(int size, long seed) {
+        if (size <= 0) {
+            throw new IllegalArgumentException("Portfolio size must be > 0, got: " + size);
+        }
         this.size = size;
         this.seed = seed;
         this.spotsF = new float[size];
@@ -48,5 +51,85 @@ public final class PortfolioDataset {
         this.dividendsD = new double[size];
         this.quantitiesD = new double[size];
         this.multipliersD = new double[size];
+    }
+
+    /**
+     * Validates structural integrity and financial bounds across all Structure-of-Arrays (SoA)
+     * columns before passing the portfolio to scalar or SIMD pricing engines.
+     *
+     * @throws IllegalArgumentException if any array length mismatches {@link #size} or any entry is invalid
+     */
+    public void validate() {
+        checkLength("spotsF", spotsF.length);
+        checkLength("strikesF", strikesF.length);
+        checkLength("ratesF", ratesF.length);
+        checkLength("volsF", volsF.length);
+        checkLength("timesF", timesF.length);
+        checkLength("dividendsF", dividendsF.length);
+        checkLength("isPut", isPut.length);
+        checkLength("quantitiesF", quantitiesF.length);
+        checkLength("multipliersF", multipliersF.length);
+
+        checkLength("spotsD", spotsD.length);
+        checkLength("strikesD", strikesD.length);
+        checkLength("ratesD", ratesD.length);
+        checkLength("volsD", volsD.length);
+        checkLength("timesD", timesD.length);
+        checkLength("dividendsD", dividendsD.length);
+        checkLength("quantitiesD", quantitiesD.length);
+        checkLength("multipliersD", multipliersD.length);
+
+        for (int i = 0; i < size; i++) {
+            requirePositiveFinite("spotsF", i, spotsF[i]);
+            requirePositiveFinite("strikesF", i, strikesF[i]);
+            requireFinite("ratesF", i, ratesF[i]);
+            requirePositiveFinite("volsF", i, volsF[i]);
+            requirePositiveFinite("timesF", i, timesF[i]);
+            requireNonNegativeFinite("dividendsF", i, dividendsF[i]);
+            requireFinite("quantitiesF", i, quantitiesF[i]);
+            requireFinite("multipliersF", i, multipliersF[i]);
+
+            requirePositiveFinite("spotsD", i, spotsD[i]);
+            requirePositiveFinite("strikesD", i, strikesD[i]);
+            requireFinite("ratesD", i, ratesD[i]);
+            requirePositiveFinite("volsD", i, volsD[i]);
+            requirePositiveFinite("timesD", i, timesD[i]);
+            requireNonNegativeFinite("dividendsD", i, dividendsD[i]);
+            requireFinite("quantitiesD", i, quantitiesD[i]);
+            requireFinite("multipliersD", i, multipliersD[i]);
+
+            if (isPut[i] != 0 && isPut[i] != 1) {
+                throw new IllegalArgumentException(
+                        "isPut[" + i + "] must be 0 (CALL) or 1 (PUT), got: " + isPut[i]);
+            }
+        }
+    }
+
+    private void checkLength(String field, int actual) {
+        if (actual != size) {
+            throw new IllegalArgumentException(
+                    field + " length (" + actual + ") does not match portfolio size (" + size + ").");
+        }
+    }
+
+    private static void requirePositiveFinite(String field, int index, double value) {
+        if (!Double.isFinite(value) || value <= 0.0) {
+            throw new IllegalArgumentException(
+                    field + "[" + index + "] must be a finite positive number, got: " + value);
+        }
+    }
+
+    private static void requireNonNegativeFinite(String field, int index, double value) {
+        if (!Double.isFinite(value) || value < 0.0) {
+            throw new IllegalArgumentException(
+                    field + "[" + index + "] must be a finite non-negative number, got: " + value);
+        }
+    }
+
+    private static void requireFinite(String field, int index, double value) {
+        if (!Double.isFinite(value)) {
+            throw new IllegalArgumentException(
+                    field + "[" + index + "] must be a finite number, got: " + value);
+        }
     }
 }
