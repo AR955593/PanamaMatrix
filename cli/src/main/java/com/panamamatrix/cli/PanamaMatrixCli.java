@@ -118,6 +118,7 @@ public final class PanamaMatrixCli {
 
     private static void cmdPortfolio(int size) {
         PortfolioDataset ds = PortfolioGenerator.generate(size, 42L);
+        ds.validate();
         float[] p = new float[size], d = new float[size], g = new float[size], v = new float[size], t = new float[size], r = new float[size];
         PortfolioRiskSummary sum = VectorGreeksEngine.calculateGreeksHeap256(ds, p, d, g, v, t, r);
         System.out.printf(Locale.US, "Portfolio Risk (%s, %,d derivatives):%n", sum.engineMode(), sum.portfolioSize());
@@ -129,6 +130,7 @@ public final class PanamaMatrixCli {
 
     private static void cmdBenchmark(int size) {
         PortfolioDataset ds = PortfolioGenerator.generate(size, 42L);
+        ds.validate();
         float[] out = new float[size];
         // Warmup
         for (int w = 0; w < 3; w++) {
@@ -187,6 +189,9 @@ public final class PanamaMatrixCli {
     }
 
     private static void cmdMarketStream(int events) {
+        if (events <= 0) {
+            throw new IllegalArgumentException("Flag --events must be positive, got: " + events);
+        }
         try (MarketDataPipeline pipeline = new MarketDataPipeline(4096, 256, true)) {
             MarketDataStatistics st = pipeline.runSimulation(events, true);
             System.out.printf(Locale.US,
@@ -235,7 +240,7 @@ public final class PanamaMatrixCli {
         cmdMarketStream(100_000);
     }
 
-    private static OptionInput parseOptionInput(String[] args) {
+    static OptionInput parseOptionInput(String[] args) {
         double spot = parseDoubleFlag(args, "--spot", 100.0);
         double strike = parseDoubleFlag(args, "--strike", 100.0);
         double rate = parseDoubleFlag(args, "--rate", 0.05);
@@ -247,7 +252,7 @@ public final class PanamaMatrixCli {
         return input;
     }
 
-    private static OptionType parseOptionType(String[] args, OptionType def) {
+    static OptionType parseOptionType(String[] args, OptionType def) {
         String raw = findFlagValue(args, "--type");
         if (raw == null) {
             return def;
@@ -272,7 +277,7 @@ public final class PanamaMatrixCli {
         return null;
     }
 
-    private static double parseDoubleFlag(String[] args, String flag, double def) {
+    static double parseDoubleFlag(String[] args, String flag, double def) {
         String raw = findFlagValue(args, flag);
         if (raw == null) {
             return def;
@@ -284,7 +289,7 @@ public final class PanamaMatrixCli {
         }
     }
 
-    private static long parseLongFlag(String[] args, String flag, long def) {
+    static long parseLongFlag(String[] args, String flag, long def) {
         String raw = findFlagValue(args, flag);
         if (raw == null) {
             return def;
@@ -296,7 +301,7 @@ public final class PanamaMatrixCli {
         }
     }
 
-    private static int parseIntFlag(String[] args, String flag, int def) {
+    static int parseIntFlag(String[] args, String flag, int def) {
         String raw = findFlagValue(args, flag);
         if (raw == null) {
             return def;
@@ -308,7 +313,7 @@ public final class PanamaMatrixCli {
         }
     }
 
-    private static long parseSizeFlag(String[] args, String flag, String def) {
+    static long parseSizeFlag(String[] args, String flag, String def) {
         String raw = findFlagValue(args, flag);
         String val = (raw == null ? def : raw).trim().toUpperCase(Locale.ROOT);
         try {
