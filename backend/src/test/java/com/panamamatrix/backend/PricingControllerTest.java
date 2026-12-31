@@ -57,4 +57,52 @@ class PricingControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").exists());
     }
+
+    @Test
+    void missingVolatilityDefaultsToZeroAndReturnsBadRequest() throws Exception {
+        String body = "{\"stockPrice\":100,\"strikePrice\":100,\"riskFreeRate\":0.05,\"timeToExpiration\":1.0}";
+        mockMvc.perform(post("/api/v1/pricing/black-scholes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").exists());
+    }
+
+    @Test
+    void negativeDividendAndNullOptionTypeReturnBadRequest() throws Exception {
+        String negDividend = "{\"stockPrice\":100,\"strikePrice\":100,\"riskFreeRate\":0.05,\"volatility\":0.20,\"timeToExpiration\":1.0,\"dividendYield\":-0.01}";
+        mockMvc.perform(post("/api/v1/pricing/black-scholes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(negDividend))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").exists());
+
+        String nullType = "{\"stockPrice\":100,\"strikePrice\":100,\"riskFreeRate\":0.05,\"volatility\":0.20,\"timeToExpiration\":1.0,\"optionType\":null}";
+        mockMvc.perform(post("/api/v1/pricing/greeks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(nullType))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").exists());
+    }
+
+    @Test
+    void excessiveMonteCarloPathsReturnsBadRequest() throws Exception {
+        String body = "{\"stockPrice\":100,\"strikePrice\":100,\"riskFreeRate\":0.05,\"volatility\":0.20,\"timeToExpiration\":1.0,\"optionType\":\"CALL\",\"numPaths\":2000001,\"seed\":42,\"useOffHeapBuffer\":false}";
+        mockMvc.perform(post("/api/v1/pricing/monte-carlo")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").exists());
+    }
+
+    @Test
+    void negativeRiskFreeRateIsAcceptedByBlackScholesEndpoint() throws Exception {
+        String body = "{\"stockPrice\":100,\"strikePrice\":100,\"riskFreeRate\":-0.02,\"volatility\":0.20,\"timeToExpiration\":1.0,\"dividendYield\":0.0}";
+        mockMvc.perform(post("/api/v1/pricing/black-scholes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.callPrice").isNumber())
+                .andExpect(jsonPath("$.putPrice").isNumber());
+    }
 }

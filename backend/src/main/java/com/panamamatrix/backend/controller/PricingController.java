@@ -80,6 +80,9 @@ public class PricingController {
     }
 
     private OptionInput toOptionInput(OptionRequest req) {
+        if (req == null) {
+            throw new IllegalArgumentException("Option request payload must not be null.");
+        }
         return new OptionInput(
                 req.stockPrice,
                 req.strikePrice,
