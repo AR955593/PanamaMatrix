@@ -30,3 +30,5 @@
 28. **Why doesn't Android ART run Panama FFM or Vector API?** Android ART lacks desktop OpenJDK's `java.lang.foreign` and `jdk.incubator.vector` modules; `pricing-core` stays Java 11 scalar for 100% offline mobile compatibility.
 29. **How does the Android app fix status bar overlap on Android 15?** Using `WindowCompat.setDecorFitsSystemWindows(false)` and `ViewCompat.setOnApplyWindowInsetsListener` for `statusBars()`, `displayCutout()`, and `navigationBars()`.
 30. **How are JWT tokens secured on Android?** Stored in `EncryptedSharedPreferences` backed by the hardware-protected Android Keystore (`AES256_GCM`).
+31.**How are JWT tokens secured on Android?** Stored in `EncryptedSharedPreferences` backed by the hardware-protected Android Keystore (`AES256_GCM`).
+32. **How are JWT tokens secured on Android?** Stored in `EncryptedSharedPreferences` backed by the hardware-protected Android Keystore (`AES256_GCM`).
