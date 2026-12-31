@@ -43,8 +43,7 @@ class BlackScholesPricerTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> BlackScholesPricer.calculateD1(
-                        Double.NaN, 100, 1.0, 0.20, 0.05
-                )
+                        Double.NaN, 100, 1.0, 0.20, 0.05)
         );
     }
 
@@ -55,8 +54,7 @@ class BlackScholesPricerTest {
                 IllegalArgumentException.class,
                 () -> BlackScholesPricer.calculateD1(
                         100, 100, 1.0,
-                        Double.POSITIVE_INFINITY, 0.05
-                )
+                        Double.POSITIVE_INFINITY, 0.05)
         );
     }
 
@@ -78,7 +76,7 @@ class BlackScholesPricerTest {
                 IllegalArgumentException.class,
                 () -> BlackScholesPricer.calculateD1(
                         100, 100, 1.0, 0.0, 0.05
-                )
+                        )
         );
     }
 

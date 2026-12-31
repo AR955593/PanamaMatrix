@@ -138,8 +138,7 @@ public class BlackScholesPricer {
                 strikePrice,
                 timeToExpiry,
                 volatility,
-                riskFreeRate
-        );
+                riskFreeRate);
 
         return normalCdf(d1);
     }
@@ -156,8 +155,7 @@ public class BlackScholesPricer {
                 strikePrice,
                 timeToExpiry,
                 volatility,
-                riskFreeRate
-        );
+                riskFreeRate);
 
         return normalCdf(d1) - 1;
     }
@@ -174,8 +172,7 @@ public class BlackScholesPricer {
                 strikePrice,
                 timeToExpiry,
                 volatility,
-                riskFreeRate
-        );
+                riskFreeRate);
 
         double density = 0.3989422804014327
                 * Math.exp(-0.5 * d1 * d1);
