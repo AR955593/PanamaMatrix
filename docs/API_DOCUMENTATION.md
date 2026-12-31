@@ -29,3 +29,4 @@
 - `POST /api/v1/hpc/monte-carlo` — Bounded vectorized Monte Carlo
 - `POST /api/v1/hpc/market-stream/run` — Bounded simulated Disruptor stream
 - `POST /api/v1/hpc/benchmark/run` — Authenticated bounded background benchmark
+- 
