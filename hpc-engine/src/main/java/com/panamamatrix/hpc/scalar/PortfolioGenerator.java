@@ -48,4 +48,14 @@ public final class PortfolioGenerator {
         }
         return ds;
     }
+
+    /**
+     * Generates a deterministic portfolio and runs {@link PortfolioDataset#validate()}
+     * before returning it, guaranteeing structural and financial validity.
+     */
+    public static PortfolioDataset generateValidated(int size, long seed) {
+        PortfolioDataset ds = generate(size, seed);
+        ds.validate();
+        return ds;
+    }
 }
