@@ -32,3 +32,5 @@
 30. **How are JWT tokens secured on Android?** Stored in `EncryptedSharedPreferences` backed by the hardware-protected Android Keystore (`AES256_GCM`).
 31.**How are JWT tokens secured on Android?** Stored in `EncryptedSharedPreferences` backed by the hardware-protected Android Keystore (`AES256_GCM`).
 32. **How are JWT tokens secured on Android?** Stored in `EncryptedSharedPreferences` backed by the hardware-protected Android Keystore (`AES256_GCM`).
+33. **How are JWT tokens secured on Android?** Stored in `EncryptedSharedPreferences` backed by the hardware-protected Android Keystore (`AES256_GCM`).
+34. **How are JWT tokens secured on Android?** Stored in `EncryptedSharedPreferences` backed by the hardware-protected Android Keystore (`AES256_GCM`).
