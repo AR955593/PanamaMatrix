@@ -83,8 +83,7 @@ public final class NormalDistribution {
                     + 5.27905102951428412e0) * z + 6.05183413124413191e0) * z
                     + 2.33520497626869185e0;
             den = den * z + 1.0;
-            result = (Math.exp(-absX * absX) / absX) * (INV_SQRT_2PI * Math.sqrt(2.0) / 2.0 * 2.0 * 0.56418958354775628695 / 0.56418958354775628695 * (0.56418958354775628695 - z * num / den));
-            // Simplified exact form: (exp(-x^2)/x) * (1/sqrt(pi) - z * num / den)
+            // Exact asymptotic form: (exp(-x^2)/x) * (1/sqrt(pi) - z * num / den)
             double invSqrtPi = 0.56418958354775628695;
             result = (Math.exp(-absX * absX) / absX) * (invSqrtPi - z * num / den);
         }
