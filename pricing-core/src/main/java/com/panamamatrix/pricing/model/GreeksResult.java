@@ -1,5 +1,7 @@
 package com.panamamatrix.pricing.model;
 
+import java.util.Objects;
+
 /**
  * Analytical Black-Scholes-Merton Greeks with explicit annual/daily and per-unit/per-percent scaling.
  */
@@ -52,4 +54,47 @@ public final class GreeksResult {
     public double getRhoPerUnit() { return rhoPerUnit; }
     public double getRhoPerPercent() { return rhoPerPercent; }
     public long getExecutionTimeNanos() { return executionTimeNanos; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof GreeksResult)) return false;
+        GreeksResult that = (GreeksResult) o;
+        return optionType == that.optionType
+                && Double.compare(that.optionPrice, optionPrice) == 0
+                && Double.compare(that.delta, delta) == 0
+                && Double.compare(that.gamma, gamma) == 0
+                && Double.compare(that.thetaAnnual, thetaAnnual) == 0
+                && Double.compare(that.thetaDaily, thetaDaily) == 0
+                && Double.compare(that.vegaPerUnit, vegaPerUnit) == 0
+                && Double.compare(that.vegaPerPercent, vegaPerPercent) == 0
+                && Double.compare(that.rhoPerUnit, rhoPerUnit) == 0
+                && Double.compare(that.rhoPerPercent, rhoPerPercent) == 0
+                && executionTimeNanos == that.executionTimeNanos;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(
+                optionType, optionPrice, delta, gamma,
+                thetaAnnual, thetaDaily, vegaPerUnit, vegaPerPercent,
+                rhoPerUnit, rhoPerPercent, executionTimeNanos);
+    }
+
+    @Override
+    public String toString() {
+        return "GreeksResult{"
+                + "optionType=" + optionType
+                + ", optionPrice=" + optionPrice
+                + ", delta=" + delta
+                + ", gamma=" + gamma
+                + ", thetaAnnual=" + thetaAnnual
+                + ", thetaDaily=" + thetaDaily
+                + ", vegaPerUnit=" + vegaPerUnit
+                + ", vegaPerPercent=" + vegaPerPercent
+                + ", rhoPerUnit=" + rhoPerUnit
+                + ", rhoPerPercent=" + rhoPerPercent
+                + ", executionTimeNanos=" + executionTimeNanos
+                + '}';
+    }
 }
