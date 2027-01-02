@@ -1,7 +1,9 @@
 package com.panamamatrix.pricing.model;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Output of Monte Carlo European option pricing simulation.
@@ -18,6 +20,25 @@ public final class MonteCarloResult {
 
         public int getPaths() { return paths; }
         public double getRunningMeanPrice() { return runningMeanPrice; }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (!(o instanceof ConvergencePoint)) return false;
+            ConvergencePoint that = (ConvergencePoint) o;
+            return paths == that.paths
+                    && Double.compare(that.runningMeanPrice, runningMeanPrice) == 0;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(paths, runningMeanPrice);
+        }
+
+        @Override
+        public String toString() {
+            return "ConvergencePoint{paths=" + paths + ", runningMeanPrice=" + runningMeanPrice + '}';
+        }
     }
 
     private final OptionType optionType;
@@ -53,7 +74,7 @@ public final class MonteCarloResult {
         this.executionTimeNanos = executionTimeNanos;
         this.convergenceHistory = convergenceHistory == null
                 ? Collections.emptyList()
-                : Collections.unmodifiableList(convergenceHistory);
+                : Collections.unmodifiableList(new ArrayList<>(convergenceHistory));
     }
 
     public OptionType getOptionType() { return optionType; }
