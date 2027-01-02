@@ -1,5 +1,7 @@
 package com.panamamatrix.pricing.model;
 
+import java.util.Objects;
+
 /**
  * Output of Black-Scholes-Merton European option pricing.
  */
@@ -32,4 +34,34 @@ public final class BlackScholesResult {
     public double getD2() { return d2; }
     public double getPutCallParityResidual() { return putCallParityResidual; }
     public long getExecutionTimeNanos() { return executionTimeNanos; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof BlackScholesResult)) return false;
+        BlackScholesResult that = (BlackScholesResult) o;
+        return Double.compare(that.callPrice, callPrice) == 0
+                && Double.compare(that.putPrice, putPrice) == 0
+                && Double.compare(that.d1, d1) == 0
+                && Double.compare(that.d2, d2) == 0
+                && Double.compare(that.putCallParityResidual, putCallParityResidual) == 0
+                && executionTimeNanos == that.executionTimeNanos;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(callPrice, putPrice, d1, d2, putCallParityResidual, executionTimeNanos);
+    }
+
+    @Override
+    public String toString() {
+        return "BlackScholesResult{"
+                + "callPrice=" + callPrice
+                + ", putPrice=" + putPrice
+                + ", d1=" + d1
+                + ", d2=" + d2
+                + ", putCallParityResidual=" + putCallParityResidual
+                + ", executionTimeNanos=" + executionTimeNanos
+                + '}';
+    }
 }
